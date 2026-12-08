@@ -2,28 +2,36 @@
 <html
   lang="en"
   class="font-sans scroll-smooth"
-  x-data="{
-    setTheme: () => {
-      if (localStorage.theme === 'dark') {
-        localStorage.theme = 'light';
-        document.documentElement.classList.remove('dark');
-      } else {
-        localStorage.theme = 'dark';
-        document.documentElement.classList.add('dark');
-      }
-    }
-  }"
 >
   <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <script>
+      ;(() => {
+        try {
+          const stored = localStorage.getItem('theme')
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+          document.documentElement.classList.toggle('dark', stored === 'dark' || (!stored && prefersDark))
+        } catch (error) {
+          /* Storage blocked: keep the light default. */
+        }
+      })()
+    </script>
     <title>{{ site.title }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Recursive:wght@300..1000&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Recursive:wght@400..700&amp;display=swap" rel="stylesheet">
 
     <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Recursive:wght@300..1000&display=swap">
+      <style>
+        #portfolio-filters { display: flex !important; }
+        #menu-toggle,
+        button[aria-controls="portfolio-filters"],
+        label[for="toggle-dark-mode"] { display: none !important; }
+        @media (max-width: 1023px) {
+          #mobile-navigation { display: block !important; }
+        }
+      </style>
     </noscript>
 
     <link rel="stylesheet" href="/assets/main.bundle.css" media="all">
@@ -48,6 +56,11 @@
     {% endif %}
 
     <meta name="description" content="{{ site.description }}"/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:title" content="{{ site.title }}"/>
+    <meta property="og:description" content="{{ site.description }}"/>
+    {% if site.url %}<meta property="og:url" content="{{ site.url }}"/>{% endif %}
+    <meta name="twitter:card" content="summary"/>
     <link
       rel="shortcut icon"
       href="/images/favicon/favicon.ico"
@@ -78,25 +91,26 @@
       color="#5bbad5"
 />
     <meta name="msapplication-TileColor" content="#da532c"/>
-    <meta name="theme-color" content="#ffffff"/>
+    <meta name="theme-color" content="#f4f0e6" media="(prefers-color-scheme: light)"/>
+    <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)"/>
   </head>
   <body
-  class="{{ 'debug-screens' if env.devMode }} recursive-regular text-gray-700 bg-gray-100 dark:bg-gray-900 dark:text-gray-100"
+  class="bg-vellum-100 font-sans text-graphite-800 antialiased dark:bg-graphite-950 dark:text-vellum-100"
   >
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-gray-900 focus:px-4 focus:py-3 focus:text-white">Skip to content</a>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:border focus:border-graphite-800 focus:bg-vellum-100 focus:px-4 focus:py-3 focus:text-xs focus:font-semibold focus:uppercase focus:tracking-[0.16em] focus:text-graphite-800 dark:focus:border-vellum-100 dark:focus:bg-graphite-900 dark:focus:text-vellum-100">Skip to content</a>
     {% include 'header.njk' %}
 
-    {% include 'partials/about.njk' %}
+    <main id="main" class="site-content outline-none" tabindex="-1">
+      {% include 'partials/about.njk' %}
 
-    <main id="main" class="site-content">
       {% block body %}
         {{ content | safe }}
       {% endblock %}
+
+      {% include 'partials/testimonials.njk' %}
+
+      {% include 'partials/contact.njk' %}
     </main>
-
-    {% include 'partials/testimonials.njk' %}
-
-    {% include 'partials/contact.njk' %}
 
     {% include 'footer.njk' %}
   </body>

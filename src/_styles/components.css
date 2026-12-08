@@ -1,1 +1,73 @@
-/* Custom Components Go Here. */
+/* Drawing-set components: the material of The Issued Set. */
+
+.sheet-index {
+  @apply font-note text-[11px] uppercase leading-none tracking-[0.18em] text-prussian-700 dark:text-prussian-300;
+}
+
+.sheet-head {
+  @apply flex flex-wrap items-baseline justify-between gap-x-8 gap-y-4 border-b border-graphite-800/25 pb-6 dark:border-vellum-100/20;
+}
+
+.sheet-title {
+  @apply font-sans text-[clamp(2.25rem,5.5vw,4.5rem)] font-semibold uppercase leading-[0.92] tracking-[-0.015em] text-balance;
+}
+
+.meta {
+  @apply font-note text-[11px] uppercase leading-relaxed tracking-[0.16em] text-graphite-500 dark:text-vellum-300;
+}
+
+.title-block {
+  @apply grid border border-graphite-800/40 text-[10px] uppercase tracking-[0.12em] dark:border-vellum-100/30;
+}
+
+.tb-cell {
+  @apply border-graphite-800/25 px-3 py-2 dark:border-vellum-100/20;
+}
+
+.tb-key {
+  @apply block font-note text-[9px] tracking-[0.2em] text-prussian-700 dark:text-prussian-300;
+}
+
+.stamp {
+  @apply inline-flex -rotate-2 items-center gap-2 border-2 border-stamp-500 px-2.5 py-1 font-sans text-[10px] font-bold uppercase tracking-[0.18em] text-stamp-500;
+}
+
+.stamp-blue {
+  @apply border-prussian-700 text-prussian-700 dark:border-prussian-300 dark:text-prussian-300;
+}
+
+.callout {
+  @apply inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-current font-note text-[11px] leading-none;
+}
+
+.plate {
+  @apply relative border border-graphite-800/30 bg-vellum-50 dark:border-vellum-100/25 dark:bg-graphite-900;
+}
+
+.mono-note {
+  @apply font-mono tabular-nums;
+}
+
+.field {
+  @apply block w-full border border-graphite-800/35 bg-transparent px-3 py-2.5 font-note text-base text-graphite-800 transition-colors placeholder:text-graphite-500 focus:border-stamp-500 focus:outline-none dark:border-vellum-100/30 dark:text-vellum-100 dark:placeholder:text-vellum-300 dark:focus:border-trace-300;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-3 border border-graphite-800 px-6 py-3 font-sans text-xs font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-graphite-800 hover:text-vellum-100 disabled:cursor-wait disabled:opacity-60 dark:border-vellum-100 dark:hover:bg-vellum-100 dark:hover:text-graphite-900;
+}
+
+.btn-solid {
+  @apply border-graphite-800 bg-graphite-800 text-vellum-100 hover:border-stamp-500 hover:bg-stamp-500 dark:border-vellum-100 dark:bg-vellum-100 dark:text-graphite-900 dark:hover:border-trace-300 dark:hover:bg-trace-300;
+}
+
+.tab {
+  @apply border border-transparent px-2 py-1 font-note text-[11px] uppercase tracking-[0.14em] transition-colors hover:border-graphite-800/40 dark:hover:border-vellum-100/40;
+}
+
+.vbox-overlay {
+  @apply bg-graphite-950/95;
+}
+
+.vbox-close {
+  @apply text-vellum-100;
+}

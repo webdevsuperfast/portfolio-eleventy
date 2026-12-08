@@ -1,37 +1,110 @@
 <section
   id="about"
-  class="flex bg-gray-100 items-center min-h-svh justify-center w-full py-16 text-gray-700 sm:py-24 xl:py-36 dark:text-gray-100 section before:bg-white dark:before:bg-gray-800 dark:bg-gray-900"
+  data-sheet="A-00"
+  class="relative scroll-mt-16 pb-16 pt-24 sm:pb-20 sm:pt-28 lg:scroll-mt-20 xl:pt-36"
 >
-  <div class="container px-4 mx-auto sm:px-6 lg:px-8">
-    <div class="content lg:max-w-3xl">
-      <h1
-  class="text-4xl font-bold text-gray-900 dark:text-gray-100 sm:text-xl md:text-7xl"
-      >
-        {{ site.pageTitle  }}
-      </h1>
-      <p class="mt-4 text-lg font-semibold text-gray-700 dark:text-gray-200 sm:text-xl">
-        Rotsen Mark Acob · WordPress developer &amp; web designer
-      </p>
-      <div class="py-8 text-xl md:text-2xl md:py-12">
-        {{ site.pageContent | sanitize }}
-      </div>
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-graphite-800/25 pb-3 dark:border-vellum-100/20">
+      <span class="sheet-index">A-00 / Cover sheet</span>
+      <span class="meta">Issued for consultation · Scale 1:1 · Rev 03</span>
+    </div>
 
-      <div class="grid grid-cols-none gap-8 text-gray-100 sm:grid-cols-2 button-container">
-        <a
-          href="#contact"
-          id="open-contact"
-          class="block px-8 py-3 mb-5 text-xl text-center uppercase transition-all bg-gray-700 border-2 border-gray-700 rounded-br-none md:mb-0 rounded-xl dark:border-gray-100 dark:bg-gray-100 dark:text-gray-900 hover:bg-transparent hover:text-gray-700 dark:hover:text-gray-100 dark:hover:bg-transparent sm:inline-block lg:px-10 lg:py-3 lg:text-2xl"
-        >
-          Request a Free Consultation
-        </a>
+    <div class="title-block mt-5 grid grid-cols-2 sm:grid-cols-4">
+      <div class="tb-cell border-r border-b sm:border-b-0">
+        <span class="tb-key">Project</span>
+        {{ site.title }}
       </div>
-      <div class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-lg">
-        {% if site.resume %}
-          <a href="{{ site.resume }}" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-gray-500 dark:hover:text-gray-300">Résumé</a>
-        {% endif %}
-        {% if site.email_address %}
-          <a href="mailto:{{ site.email_address }}" class="underline underline-offset-4 hover:text-gray-500 dark:hover:text-gray-300">Email me</a>
-        {% endif %}
+      <div class="tb-cell border-b sm:border-b-0 sm:border-r">
+        <span class="tb-key">Sheet</span>
+        A-00 Cover
+      </div>
+      <div class="tb-cell border-r">
+        <span class="tb-key">Issued</span>
+        For consultation
+      </div>
+      <div class="tb-cell">
+        <span class="tb-key">Drawn by</span>
+        RMA
+      </div>
+    </div>
+
+    <div class="mt-12 grid items-end gap-12 lg:grid-cols-[minmax(0,1fr)_auto]">
+      <div>
+        <h1 class="sheet-title text-balance text-[clamp(2.75rem,9vw,6rem)] [font-stretch:125%]">{{ site.pageTitle }}</h1>
+        <p class="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-2 font-note text-xs uppercase tracking-[0.18em] text-prussian-700 dark:text-prussian-300">
+          <span>WordPress developer</span>
+          <span class="h-px w-10 bg-current"></span>
+          <span>Web designer</span>
+        </p>
+      </div>
+      <figure class="justify-self-start lg:justify-self-end">
+        <svg
+          viewBox="0 0 260 340"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1"
+          class="h-auto w-[220px] text-graphite-800 dark:text-vellum-100 sm:w-[240px]"
+          role="img"
+          aria-labelledby="elev-title elev-desc"
+        >
+          <title id="elev-title">Elevation of this page</title>
+          <desc id="elev-desc">A measured drawing of the page as four stacked sheets: cover, selected work, field notes and submittal.</desc>
+
+          <rect x="56" y="24" width="128" height="292" class="draw" style="--draw-length: 840"/>
+          <path d="M56 97h128M56 170h128M56 243h128" stroke-dasharray="3 3" opacity="0.5"/>
+
+          <text x="64" y="45" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-00 COVER</text>
+          <text x="64" y="118" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-01 WORK</text>
+          <text x="64" y="191" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-02 NOTES</text>
+          <text x="64" y="264" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-03 SUBMITTAL</text>
+
+          <g opacity="0.4">
+            <path d="M64 52h72M64 60h96M64 76h40"/>
+            <path d="M64 110h28v16H64zM98 110h28v16H98zM132 110h28v16H132zM64 132h28v16H64zM98 132h28v16H98zM132 132h28v16H132z"/>
+            <path d="M64 183h88M64 190h96M64 197h72M64 210h88"/>
+            <path d="M64 254h96M64 264h96M64 274h60"/>
+          </g>
+
+          <path d="M40 24v292"/>
+          <path d="M36 24h8M36 97h8M36 170h8M36 243h8M36 316h8"/>
+          <text transform="translate(30 170) rotate(-90)" text-anchor="middle" class="fill-current stroke-none" font-size="7" letter-spacing="1">OVERALL 292</text>
+
+          <circle cx="196" cy="40" r="9"/>
+          <path d="M196 31v18"/>
+          <text x="196" y="43" text-anchor="middle" class="fill-current stroke-none" font-size="7">A</text>
+          <path d="M205 40h14"/>
+          <text x="222" y="43" class="fill-current stroke-none" font-size="7" letter-spacing="0.8">SECTION</text>
+
+          <path d="M184 170h20"/>
+          <text x="208" y="173" class="fill-current stroke-none" font-size="7" letter-spacing="0.8">4 SHEETS</text>
+
+          <path d="M56 292h128M56 304h128M56 316h128M96 292v24M140 292v24"/>
+          <text x="60" y="301" class="fill-current stroke-none" font-size="6" letter-spacing="0.6">RMA</text>
+          <text x="100" y="301" class="fill-current stroke-none" font-size="6" letter-spacing="0.6">A-00</text>
+          <text x="144" y="301" class="fill-current stroke-none" font-size="6" letter-spacing="0.6">1:1</text>
+          <text x="60" y="313" class="fill-current stroke-none" font-size="6" letter-spacing="0.6">ISSUED</text>
+          <text x="100" y="313" class="fill-current stroke-none" font-size="6" letter-spacing="0.6">REV 03</text>
+          <text x="144" y="313" class="fill-current stroke-none" font-size="6" letter-spacing="0.6">2026</text>
+        </svg>
+        <figcaption class="meta mt-3">Elevation A-00 / not to scale</figcaption>
+      </figure>
+    </div>
+
+    <div class="mt-14 grid gap-10 border-t border-graphite-800/25 pt-8 dark:border-vellum-100/20 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div>
+        <h2 class="sheet-index">General notes</h2>
+        <div class="mt-4 max-w-[65ch] text-pretty text-lg leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_p]:mb-4 [&_p:last-child]:mb-0">{{ site.pageContent | sanitize | safe }}</div>
+      </div>
+      <div class="flex flex-col gap-4">
+        <a href="#contact" id="open-contact" class="btn btn-solid">Request a Free Consultation</a>
+        <div class="flex flex-wrap gap-x-6 gap-y-2 border border-graphite-800/25 p-3 text-xs uppercase tracking-[0.12em] dark:border-vellum-100/20">
+          {% if site.resume %}
+            <a href="{{ site.resume }}" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-stamp-500">Résumé</a>
+          {% endif %}
+          {% if site.email_address %}
+            <a href="mailto:{{ site.email_address }}" class="underline underline-offset-4 hover:text-stamp-500">Email</a>
+          {% endif %}
+        </div>
       </div>
     </div>
   </div>

@@ -16,12 +16,39 @@
 @theme {
   --font-*: initial;
   --font-sans:
-    Recursive, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    Archivo, Recursive, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
     'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-  --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+  --font-note: Recursive, ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
     'Courier New', monospace;
+
+  --color-vellum-50: #faf7f0;
+  --color-vellum-100: #f4f0e6;
+  --color-vellum-200: #eae3d3;
+  --color-vellum-300: #d9d0bb;
+  --color-vellum-400: #bdb29a;
+  --color-graphite-400: #8b877c;
+  --color-graphite-500: #6b675e;
+  --color-graphite-600: #4f4d46;
+  --color-graphite-700: #3d3b35;
+  --color-graphite-800: #2b2b28;
+  --color-graphite-900: #1c1c1a;
+  --color-graphite-950: #141413;
+  --color-prussian-200: #c7d5e4;
+  --color-prussian-300: #9db4cd;
+  --color-prussian-400: #7d9cc0;
+  --color-prussian-500: #40628c;
+  --color-prussian-600: #2c4d78;
+  --color-prussian-700: #1f3a5f;
+  --color-prussian-800: #172c48;
+  --color-stamp-300: #e08a75;
+  --color-stamp-400: #d05a44;
+  --color-stamp-500: #b4432f;
+  --color-stamp-600: #943526;
+  --color-trace-200: #ece0b6;
+  --color-trace-300: #d9c98f;
+  --color-trace-500: #a88f45;
 
   --text-10xl: 10rem;
   --text-10xl--line-height: 1;
@@ -58,30 +85,7 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
+    border-color: var(--color-vellum-300, currentColor);
   }
 }
 
-#about {
-  @apply relative;
-  &:before {
-    @apply content-[''] h-8 w-full absolute left-0 bottom-0;
-    clip-path: polygon(
-      0% 0%,
-      100% 100%,
-      100% 100%,
-      100% 100%,
-      100% 100%,
-      0% 100%
-    );
-  }
-}
-
-#testimonials,
-#contact {
-  @apply relative;
-  &:before {
-    @apply content-[''] h-8 w-full absolute left-0 top-0;
-    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 100% 100%, 100% 100%, 0% 0%);
-  }
-}

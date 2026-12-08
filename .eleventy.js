@@ -65,7 +65,7 @@ export default function (config) {
           sizes,
           loading: 'lazy',
           decoding: 'async',
-          class: 'testimonial-image rounded-full w-12 h-12 object-cover',
+          class: 'testimonial-image w-12 h-12 border border-graphite-800/30 object-cover dark:border-vellum-100/30',
         },
       },
     })

@@ -1,7 +1,5 @@
 import './alpine'
 import './lightbox'
-import './lazyload'
 import './gsap'
 import './form'
 import './app'
-import './button'

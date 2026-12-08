@@ -1,34 +1,25 @@
-// Set initial color scheme
-let explicitelyPreferScheme = false
-if (window.localStorage) {
-  const themePreference = localStorage.getItem('theme')
-  if (themePreference === 'dark') {
-    document.documentElement.classList.add('dark')
-    toggleDarkMode(true)
-    explicitelyPreferScheme = 'dark'
-  } else if (themePreference === 'light') {
-    document.documentElement.classList.remove('dark')
-    toggleDarkMode(false)
-    explicitelyPreferScheme = 'light'
+// Sync the theme switch with the class set by the inline head script.
+const themeSwitch = document.getElementById('toggle-dark-mode')
+const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)')
+
+function syncThemeSwitch() {
+  if (themeSwitch) {
+    themeSwitch.checked = document.documentElement.classList.contains('dark')
   }
 }
 
-if (
-  explicitelyPreferScheme !== 'light' &&
-  window.matchMedia('(prefers-color-scheme:dark)').matches
-) {
-  document.documentElement.classList.add('dark')
-  toggleDarkMode(true)
+function followSystemTheme(event) {
+  let hasPreference = false
+  try {
+    hasPreference = Boolean(localStorage.getItem('theme'))
+  } catch (error) {}
+  if (hasPreference) return
+  document.documentElement.classList.toggle('dark', event.matches)
+  syncThemeSwitch()
 }
 
-function toggleDarkMode(isDark) {
-  const toggleSwitch = document.getElementById('toggle-dark-mode')
-  if (toggleSwitch) {
-    toggleSwitch.checked = isDark
-  } else {
-    console.error('Element with ID "toggle-dark-mode" not found.')
-  }
-}
+syncThemeSwitch()
+darkModeQuery.addEventListener('change', followSystemTheme)
 
 const contactSection = document.querySelector('#contact')
 const socialFooter = document.querySelector('footer.fixed')
@@ -43,4 +34,25 @@ if (contactSection && socialFooter && 'IntersectionObserver' in window) {
   )
 
   observer.observe(contactSection)
+}
+
+// Sheet index: track which drawing sheet is in view.
+const sheets = Array.from(document.querySelectorAll('[data-sheet]'))
+
+if (sheets.length && 'IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        window.dispatchEvent(
+          new CustomEvent('sheet:change', {
+            detail: { hash: '#' + entry.target.id },
+          })
+        )
+      })
+    },
+    { rootMargin: '-30% 0px -55% 0px', threshold: 0 }
+  )
+
+  sheets.forEach((sheet) => observer.observe(sheet))
 }

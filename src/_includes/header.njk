@@ -1,98 +1,102 @@
+{% set sheetRefs = { about: 'A-00', portfolio: 'A-01', testimonials: 'A-02', contact: 'A-03' } %}
 <header
-  class="fixed z-50 flex-none w-full pt-4 text-sm font-medium leading-6 text-gray-700 transition-all dark:text-gray-100"
-  x-data="{ scrolled: false, navOpen: false }"
-  :class="scrolled ? 'bg-gray-200 dark:bg-gray-900 drop-shadow-sm bg-opacity-75 dark:bg-opacity-75 dark:drop-shadow-sm py-4 lg:pt-4 xl:pt-4' : 'lg:pt-8 xl:pt-24'"
-  @scroll.window="scrolled = (window.pageYOffset > 20) ? true : false"
-  @click.away="navOpen = false"
+  class="fixed inset-x-0 top-0 z-50 border-b border-graphite-800/25 bg-vellum-100/95 text-graphite-800 dark:border-vellum-100/20 dark:bg-graphite-950/95 dark:text-vellum-100"
+  x-data="{ navOpen: false }"
+  @keydown.escape.window="if (navOpen) { navOpen = false; $el.querySelector('#menu-toggle')?.focus() }"
 >
-  <nav class="container px-4 mx-auto sm:px-6 lg:px-8">
-    <div class="flex items-center flex-nowrap">
-      <a aria-label="{{ site.title }}" class="flex-none" href="/">
-        <svg width="50" height="50" xmlns="http://www.w3.org/2000/svg">
-          <g style="display:inline"><path class="fill-gray-700 dark:fill-gray-100" style="stroke-linecap:round" d="M25 70V30a5 5 135 0 1 5-5h40a5 5 45 0 1 5 5v10H45a4.996 4.996 134.98 0 0-4.996 5l.02 30H30a5 5 45 0 1-5-5zM70 60.078l-5-.039A4.97 4.97 135.273 0 0 59.99 65l-.008 4.914A5.078 5.078 45.05 0 0 65.061 75H75v-9.882a5.04 5.04 45.223 0 0-5-5.04z" transform="translate(-25 -25)"/></g>
-        </svg>
-      </a>
-      <div
-        class="flex justify-end transition-all duration-300 origin-bottom transform grow sm:mt-0 sm:ml-auto sm:w-auto lg:origin-right"
-        x-data="filterNav"
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex h-16 items-stretch justify-between gap-4 lg:h-20" x-data="filterNav">
+      <a
+        href="#about"
+        aria-label="{{ site.title }} - sheet index"
+        class="flex items-center gap-3 border-r border-graphite-800/25 pr-4 dark:border-vellum-100/20 sm:pr-6"
       >
-        <div
-          x-transition:enter-start="opacity-0 lg:scale-75"
-          x-transition:enter-end="opacity-100 lg:scale-100"
-          x-transition:leave-start="opacity-100 lg:scale-100"
-          x-transition:leave-end="opacity-0 lg:scale-75"
-          x-cloak
-        class="hidden flex-col items-center text-center uppercase bg-opacity-75 dark:bg-gray-900 navigation text-light top-8 rounded-xl sm:flex sm:static sm:flex-row sm:space-x-6 sm:bg-opacity-0 sm:bg-none"
-        >
-          {%- for nav in navigation -%}
-            <a
-              @click="clicked"
-              :class="value === '#' + '{{ nav.route }}' ? 'text-gray-500 dark:text-white' : ''"
-              class="block px-6 py-3 text-2xl uppercase transition-colors nav-link hover:text-gray-500 dark:hover:text-gray-200 sm:px-0 sm:py-0"
-              href="#{{ nav.route }}"
-            >
-              {{ nav.name }}
-            </a>
+        <svg class="size-9 shrink-0" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path fill="currentColor" d="M25 70V30a5 5 135 0 1 5-5h40a5 5 45 0 1 5 5v10H45a4.996 4.996 134.98 0 0-4.996 5l.02 30H30a5 5 45 0 1-5-5zM70 60.078l-5-.039A4.97 4.97 135.273 0 0 59.99 65l-.008 4.914A5.078 5.078 45.05 0 0 65.061 75H75v-9.882a5.04 5.04 45.223 0 0-5-5.04z" transform="translate(-25 -25)"/>
+        </svg>
+        <span class="hidden leading-none sm:block">
+          <span class="block text-[13px] font-semibold uppercase tracking-[0.14em]">{{ site.author or 'Rotsen Mark Acob' }}</span>
+          <span class="meta mt-1.5 block">Web developer / WordPress</span>
+        </span>
+      </a>
 
-          {%- endfor -%}
-        </div>
-        <button
-          x-on:click="navOpen = ! navOpen"
-          class="flex items-center ml-4 space-x-4 uppercase group hover:cursor-pointer sm:hidden" aria-label="Menu Navigation"
+      <nav aria-label="Sheet index" class="hidden flex-1 items-stretch lg:flex">
+        {% for nav in navigation %}
+          <a
+            href="#{{ nav.route }}"
+            @click="clicked($event)"
+            :aria-current="value === '#{{ nav.route }}' ? 'true' : 'false'"
+            :class="value === '#{{ nav.route }}' ? 'bg-graphite-800 text-vellum-100 dark:bg-vellum-100 dark:text-graphite-900' : ''"
+            class="flex items-center gap-2.5 border-r border-graphite-800/25 px-5 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-graphite-800/5 dark:border-vellum-100/20 dark:hover:bg-vellum-100/5"
+          >
+            <span class="mono-note text-[10px] opacity-60">{{ sheetRefs[nav.route] }}</span>
+            {{ nav.name }}
+          </a>
+        {% endfor %}
+      </nav>
+
+      <div class="flex items-stretch">
+        <label
+          for="toggle-dark-mode"
+          class="flex cursor-pointer items-center gap-3 border-l border-graphite-800/25 px-3 dark:border-vellum-100/20 sm:px-4"
         >
-          <div class="relative flex items-center justify-center w-10 h-10">
+          <span class="meta hidden sm:inline">Theme</span>
+          <span class="relative block h-6 w-10 border border-graphite-800/60 dark:border-vellum-100/60">
+            <input
+              id="toggle-dark-mode"
+              type="checkbox"
+              class="peer sr-only"
+              aria-label="Dark mode"
+              @click="setTheme"
+            />
+            <span class="absolute inset-y-0 left-0 w-1/2 bg-graphite-800 transition-transform peer-checked:translate-x-full peer-checked:bg-trace-300 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-prussian-700 dark:bg-vellum-100 dark:peer-checked:bg-trace-300 dark:peer-focus-visible:outline-prussian-300"></span>
+          </span>
+        </label>
+
+        <button
+          id="menu-toggle"
+          x-on:click="navOpen = !navOpen; if (navOpen) setTimeout(() => $el.closest('header')?.querySelector('#mobile-navigation a')?.focus(), 100)"
+          :aria-expanded="navOpen"
+          :aria-label="navOpen ? 'Close menu' : 'Open menu'"
+          aria-controls="mobile-navigation"
+          class="group flex items-center gap-3 border-l border-graphite-800/25 px-3 dark:border-vellum-100/20 sm:px-4 lg:hidden"
+        >
+          <span class="meta hidden sm:inline">Menu</span>
+          <span class="relative flex size-11 items-center justify-center">
             <span
-              x-bind:class="navOpen ? 'translate-y-0 rotate-45' : '-translate-y-3'"
-              class="absolute w-full h-1 transition transform bg-current rounded-sm group-hover:bg-gray-400 dark:group-hover:bg-gray-200"
+              x-bind:class="navOpen ? 'translate-y-0 rotate-45' : '-translate-y-1.5'"
+              class="absolute h-px w-full bg-current transition-transform"
             ></span>
             <span
-              x-bind:class="navOpen ? 'opacity-0 translate-x-3 w-10' : 'opacity-100'"
-              class="absolute right-0 w-4/5 h-1 transition transform bg-current rounded-sm group-hover:bg-gray-400 dark:group-hover:bg-gray-200"
+              x-bind:class="navOpen ? 'translate-y-0 -rotate-45' : 'translate-y-1.5'"
+              class="absolute h-px w-full bg-current transition-transform"
             ></span>
-            <span
-              x-bind:class="navOpen ? 'translate-y-0 -rotate-45 w-10' : 'translate-y-3 w-3/5'"
-              class="absolute right-0 h-1 transition transform bg-current rounded-sm group-hover:bg-gray-400 dark:group-hover:bg-gray-200"
-            ></span>
-          </div>
+          </span>
         </button>
       </div>
-      <div class="flex items-center ml-4">
-        <label for="toggle-dark-mode" class="flex items-center cursor-pointer p-3 -m-3">
-          <div class="relative">
-            <input aria-label="Dark Mode Switch" type="checkbox" id="toggle-dark-mode" class="sr-only" @click="setTheme">
-            <div class="block h-8 bg-gray-700 rounded-full w-14"></div>
-            <div class="absolute w-6 h-6 transition bg-gray-100 rounded-full dot left-1 top-1"></div>
-          </div>
-        </label>
-      </div>
     </div>
-  </nav>
-  <nav 
-    :class="{ 'bg-transparent dark:bg-transparent' : scrolled }"
-    class="mt-4 text-center bg-gray-200 bg-opacity-75 mobile-navigation dark:bg-gray-900 dark:bg-opacity-75 sm:text-left sm:hidden" 
+  </div>
+
+  <nav
+    id="mobile-navigation"
+    aria-label="Sheet index (mobile)"
+    class="border-t border-graphite-800/25 bg-vellum-100 dark:border-vellum-100/20 dark:bg-graphite-950 lg:hidden"
     x-show="navOpen"
+    x-cloak
     x-data="filterNav"
   >
-    <div
-      x-transition:enter-start="opacity-0 lg:scale-75"
-      x-transition:enter-end="opacity-100 lg:scale-100"
-      x-transition:leave-start="opacity-100 lg:scale-100"
-      x-transition:leave-end="opacity-0 lg:scale-75"
-      :class="{ 'block sm:hidden' : navOpen, 'hidden' : !navOpen }"
-      x-cloak
-      class="navigation"
-    >
-      {%- for nav in navigation -%}
-        <a
-        @click="clicked; navOpen = false"
-  x-bind:class="value === '#{{ nav.route }}' ? 'text-gray-500 dark:text-white': ''"
-  class="block px-6 py-3 text-2xl uppercase transition-colors text-md hover:text-gray-500 dark:hover:text-gray-200 sm:px-0 sm:py-0"
+    {% for nav in navigation %}
+      <a
         href="#{{ nav.route }}"
+        @click="clicked($event); navOpen = false"
+        :aria-current="value === '#{{ nav.route }}' ? 'true' : 'false'"
+        :class="value === '#{{ nav.route }}' ? 'bg-graphite-800 text-vellum-100 dark:bg-vellum-100 dark:text-graphite-900' : ''"
+        class="flex items-baseline gap-4 border-b border-graphite-800/15 px-6 py-4 text-2xl uppercase tracking-wide transition-colors hover:bg-graphite-800/5 dark:border-vellum-100/10 dark:hover:bg-vellum-100/5"
       >
-          {{ nav.name }}
-        </a>
-      {%- endfor -%}
-    </div>
+        <span class="mono-note text-xs opacity-60">{{ sheetRefs[nav.route] }}</span>
+        {{ nav.name }}
+      </a>
+    {% endfor %}
   </nav>
 </header>
 <!-- End Header -->

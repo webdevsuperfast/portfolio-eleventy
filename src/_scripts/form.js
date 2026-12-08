@@ -1,9 +1,22 @@
 const form = document.querySelector('#contact form')
 const status = document.querySelector('#form-status')
+const success = document.querySelector('#form-success')
 const button = form?.querySelector('button[type="submit"]')
 
 if (form && status && button) {
   const originalLabel = button.textContent
+  const fallbackEmail = () => {
+    if (form.dataset.contactEmail) return form.dataset.contactEmail
+    const link = document.querySelector('a[href^="mailto:"]')
+    return link ? link.getAttribute('href').replace('mailto:', '') : null
+  }
+
+  const showError = (message) => {
+    const email = fallbackEmail()
+    status.textContent = email
+      ? `${message} You can also email me at ${email}.`
+      : message
+  }
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
@@ -21,19 +34,33 @@ if (form && status && button) {
     try {
       const response = await fetch(form.action, {
         method: 'POST',
+        headers: { Accept: 'application/json' },
         body: new FormData(form),
+        signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined,
       })
+      const data = await response.json().catch(() => ({}))
 
-      if (response.ok && response.redirected) {
-        window.location.assign(response.url)
+      if (response.ok) {
+        form.reset()
+        if (window.turnstile) window.turnstile.reset()
+        if (success) {
+          form.classList.add('hidden')
+          success.classList.remove('hidden')
+          success.focus()
+        } else {
+          status.textContent =
+            'Message sent. I will reply within 1-2 business days.'
+        }
         return
       }
 
-      status.textContent =
-        'Message could not be sent. Please try again or email us directly.'
-    } catch {
-      status.textContent =
-        'Network error. Please check your connection and try again.'
+      showError(data.error || 'Message could not be sent.')
+    } catch (error) {
+      showError(
+        error?.name === 'TimeoutError'
+          ? 'The request took too long and was cancelled. Please try again.'
+          : "Your message wasn't sent - the connection dropped. Please check your connection and try again."
+      )
     } finally {
       button.disabled = false
       button.removeAttribute('aria-busy')

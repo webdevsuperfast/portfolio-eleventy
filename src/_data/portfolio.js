@@ -67,7 +67,7 @@ async function requestPortfolio() {
         .join(',')
 
       portfolios.push({
-        id: item.portfolioId,
+        id: item.databaseId,
         title: item.title,
         slug: item.slug,
         content: item.content,
@@ -85,8 +85,8 @@ async function requestPortfolio() {
             ? item.featuredImage.node.altText
             : null,
         category: categories,
-        clientName: item.clientInformation.clientName,
-        clientWebsite: item.clientInformation.clientWebsite,
+        clientName: item.clientInformation?.clientName,
+        clientWebsite: item.clientInformation?.clientWebsite,
         dataGroups: categoriesData,
       })
     }

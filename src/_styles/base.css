@@ -1,6 +1,18 @@
 /* Custom Base Styles Go Here. */
 html {
-  @apply text-gray-100 antialiased font-sans;
+  @apply bg-vellum-100 font-sans text-graphite-800 antialiased;
+  color-scheme: light;
+  scrollbar-color: var(--color-graphite-400) transparent;
+}
+
+html.dark {
+  @apply bg-graphite-950 text-vellum-100;
+  color-scheme: dark;
+  scrollbar-color: var(--color-graphite-500) transparent;
+}
+
+body {
+  @apply min-h-svh bg-vellum-100 text-graphite-800 dark:bg-graphite-950 dark:text-vellum-100;
 }
 
 /* This allows you to hide Alpine DOM until it's ready to go. */
@@ -8,36 +20,52 @@ html {
   @apply hidden;
 }
 
+::selection {
+  @apply bg-stamp-500 text-vellum-50;
+}
+
+html.dark ::selection {
+  @apply bg-trace-300 text-graphite-900;
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--color-stamp-500);
+}
+
+html.dark input,
+html.dark textarea,
+html.dark select {
+  caret-color: var(--color-trace-300);
+}
+
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  @apply outline-2 outline-offset-2 outline-gray-700 dark:outline-gray-100;
+  @apply outline-2 outline-offset-2 outline-prussian-700 dark:outline-prussian-300;
 }
 
-input:checked ~ .block {
-  @apply bg-rose-900;
-}
-
-input:checked ~ .dot {
-  @apply translate-x-full bg-gray-100;
-}
-
-.contact {
-  form {
-    label {
-      @apply block font-bold text-lg sm:text-xl md:text-2xl;
-    }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-.close {
-  @apply absolute right-8 top-8 w-8 h-8 opacity-100 hover:opacity-90 before:content-[''];
-  &:before,
-  &:after {
-    @apply absolute left-[15px] content-[''] h-[33px] w-1 bg-gray-700 rounded-xs dark:bg-gray-200;
+/* One authored motion moment: the cover elevation draws itself once. */
+@keyframes sheet-draw {
+  from {
+    stroke-dashoffset: var(--draw-length, 600);
   }
-  &:before {
-    @apply rotate-45;
+  to {
+    stroke-dashoffset: 0;
   }
-  &:after {
-    @apply -rotate-45;
-  }
+}
+
+.draw {
+  stroke-dasharray: var(--draw-length, 600);
+  animation: sheet-draw 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

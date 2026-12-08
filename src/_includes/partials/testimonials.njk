@@ -1,39 +1,44 @@
 <section
   id="testimonials"
-  class="flex w-full bg-gray-100 items-center min-h-svh justify-center py-16 sm:py-24 scroll-mt-24 section before:bg-white dark:before:bg-gray-800 dark:bg-gray-900"
+  data-sheet="A-02"
+  class="relative scroll-mt-16 py-16 sm:py-20 lg:scroll-mt-20"
 >
-  <div class="container px-4 mx-auto sm:px-6 lg:px-8">
-    <div
-      class="relative grid items-center grid-cols-2 py-10 filter-container place-content-between"
-    >
-      <h2 class="text-4xl font-bold text-gray-700 section-title sm:text-6xl dark:text-gray-100">Testimonials</h2>
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="sheet-head">
+      <div class="flex items-baseline gap-4">
+        <span class="sheet-index">A-02</span>
+        <h2 class="sheet-title">Field Notes</h2>
+      </div>
+      <span class="stamp stamp-blue">Reviewed</span>
     </div>
 
     {% if testimonials %}
-      <div
-      class="grid grid-cols-none testimonials gap-14 gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
-    >
+      <div class="mt-12 grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
         {% for testimonial in testimonials %}
-          <div class="flex flex-col w-full testimonial space-between">
-            <blockquote
-          class="block p-8 mb-6 text-xl text-gray-700 bg-white rounded-br-none grow rounded-2xl dark:bg-gray-100 dark:text-gray-700 drop-shadow-xl shadow-gray-700"
-        >
-              {{ testimonial.content | sanitize }}
-            </blockquote>
-            <div class="flex flex-row-reverse items-center content-end text-right gap-x-4">
-              {% testimonialImage testimonial.image %}
-              <div class="text-sm">
-                <h3 class="font-bold text-gray-900 dark:text-gray-100 font-ibm-plex-sans-condensed">{{ testimonial.title }}</h3>
-                <p class="text-xs text-gray-600 dark:text-gray-200">{{ testimonial.location }}</p>
-              </div>
+          <figure class="flex min-w-0 flex-col">
+            <div class="flex items-start gap-4">
+              <span class="callout mt-1">{{ loop.index }}</span>
+              <blockquote class="min-w-0 wrap-anywhere text-pretty text-lg leading-relaxed">{{ testimonial.content | sanitize | safe }}</blockquote>
             </div>
-          </div>
+            <figcaption class="mt-auto flex items-center gap-3 border-t border-dashed border-graphite-800/30 pt-3 dark:border-vellum-100/25">
+              {% testimonialImage testimonial.image %}
+              <div class="text-xs">
+                <h3 class="wrap-anywhere font-semibold uppercase tracking-[0.12em]">{{ testimonial.title }}</h3>
+                {% if testimonial.location %}
+                  <p class="meta mt-0.5 wrap-anywhere">{{ testimonial.location }}</p>
+                {% endif %}
+              </div>
+              <span class="mono-note ml-auto text-[10px] opacity-60">{{ loop.index }}/{{ testimonials.length }}</span>
+            </figcaption>
+          </figure>
         {% endfor %}
       </div>
     {% endif %}
-      <div class="mt-12 text-center">
-        <a href="#contact" class="inline-block px-8 py-3 text-xl text-center text-gray-100 uppercase transition-all bg-gray-700 border-2 border-gray-700 rounded-br-none rounded-xl dark:border-gray-100 dark:bg-gray-100 dark:text-gray-900 hover:bg-transparent hover:text-gray-700 dark:hover:text-gray-100 dark:hover:bg-transparent lg:text-2xl">Request a Free Consultation</a>
-      </div>
+
+    <div class="mt-16 flex flex-wrap items-center justify-between gap-6 border-t border-graphite-800/25 pt-6 dark:border-vellum-100/20">
+      <p class="meta max-w-xs">Remarks recorded from clients at handover.</p>
+      <a href="#contact" class="btn">Request a Free Consultation</a>
+    </div>
   </div>
 </section>
 <!-- Testimonials Section -->

@@ -1,9 +1,32 @@
 export async function onRequestPost(context) {
+  const wantsJson = (context.request.headers.get('accept') || '').includes(
+    'application/json'
+  )
+  const respondError = (message, status) =>
+    wantsJson
+      ? Response.json({ ok: false, error: message }, { status })
+      : new Response(message, { status })
+
   try {
     const ip = context.request.headers.get('CF-Connecting-IP')
     const formData = await context.request.formData()
     const userAgent = context.request.headers.get('user-agent')
     const token = formData.get('cf-turnstile-response')
+    const fields = extractFormData(formData)
+
+    if (
+      !fields.get('fname')?.trim() ||
+      !fields.get('fmail')?.trim() ||
+      !fields.get('fmessage')?.trim()
+    ) {
+      return respondError('Enter your name, email address, and project details.', 400)
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.get('fmail'))) {
+      return respondError('Please enter a valid email address.', 400)
+    }
+    if (!token) {
+      return respondError('Please complete the verification challenge.', 400)
+    }
 
     const tokenValidated = await validateToken(
       ip,
@@ -12,22 +35,24 @@ export async function onRequestPost(context) {
     )
 
     if (!tokenValidated) {
-      return new Response('Token validation failed.', { status: 403 })
+      return respondError(
+        'Verification failed. Please complete the challenge again.',
+        403
+      )
     }
 
-    const submission = await submitHandler(
-      extractFormData(formData),
-      context.env,
-      userAgent
-    )
+    const submission = await submitHandler(fields, context.env, userAgent)
     if (!submission) {
-      return new Response('Error', { status: 403 })
-    } else {
-      return Response.redirect(context.env.SITE_URL)
+      return respondError("Your message couldn't be sent right now.", 502)
     }
+
+    if (wantsJson) {
+      return Response.json({ ok: true })
+    }
+    return Response.redirect(context.env.SITE_URL)
   } catch (e) {
     console.error(e)
-    return new Response('Error sending message.', { status: 500 })
+    return respondError('Something went wrong while sending your message.', 500)
   }
 }
 
@@ -73,7 +98,7 @@ async function submitHandler(formData, env, userAgent) {
       {
         method: 'POST',
         headers: {
-          'User-Agent': userAgent,
+          ...(userAgent ? { 'User-Agent': userAgent } : {}),
         },
         body: formData,
         signal: AbortSignal.timeout(10000),
