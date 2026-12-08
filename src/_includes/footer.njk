@@ -1,8 +1,8 @@
-<footer class="fixed w-full bottom-4 lg:bottom-24">
+<footer class="fixed w-full bottom-4 transition-opacity duration-200 lg:bottom-24">
   <div class="container px-4 mx-auto sm:px-6 lg:px-8">
     <div class="relative" x-data="{ open: false }" @click.away="open = false">
       <button id="floating-social-button" x-bind:class="open ? 'rounded-tr-none rounded-tl-none' : ''"
-  class="absolute bottom-0 right-0 p-5 bg-gray-700 text-white rounded-br-none hover:cursor-pointer rounded-xl dark:bg-gray-800 hover:bg-gray-400 dark:hover:bg-gray-700 active:bg-gray-400 dark:active:bg-gray-700"
+  class="absolute bottom-0 right-0 p-5 bg-gray-700 text-white rounded-br-none hover:cursor-pointer rounded-xl dark:bg-gray-800 hover:bg-gray-600 dark:hover:bg-gray-700 active:bg-gray-600 dark:active:bg-gray-700"
         x-on:click="open = ! open" aria-label="Social Media Links"
       >
         <div class="relative flex items-center justify-center w-5 h-5">
@@ -27,7 +27,7 @@
           <div class="">
             {% for item in social %}
               <a
-            class="block px-5 py-3 text-center text-white uppercase transition-all hover:bg-gray-400 dark:hover:bg-gray-700 lg:py-5 lg:px-10 lg:text-xl"
+            class="block px-5 py-3 text-center text-white uppercase transition-all hover:bg-gray-600 dark:hover:bg-gray-700 lg:py-5 lg:px-10 lg:text-xl"
             href="{{ item.url }}"
             target="{{ item.target }}"
           >

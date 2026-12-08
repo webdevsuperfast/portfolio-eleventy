@@ -8,6 +8,10 @@ html {
   @apply hidden;
 }
 
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  @apply outline-2 outline-offset-2 outline-gray-700 dark:outline-gray-100;
+}
+
 input:checked ~ .block {
   @apply bg-rose-900;
 }

@@ -1,6 +1,6 @@
 <section
   id="portfolio"
-  class="relative flex w-full py-16 bg-white dark:bg-gray-800 sm:py-24 scroll-mt-12 sm:min-h-screen sm:scroll-mt-24 section"
+  class="relative flex w-full py-16 bg-white dark:bg-gray-800 sm:py-24 scroll-mt-24 sm:min-h-screen section"
 >
   <div
     class="container relative px-4 py-4 mx-auto sm:px-6 lg:px-8 lg:py-8"
@@ -11,7 +11,7 @@
       class="relative flex items-center py-10 filter-container flex-nowrap place-content-between"
     >
       <h2 class="text-4xl font-bold text-gray-800 dark:text-gray-100 section-title grow sm:text-6xl">
-        Portfolio
+        Selected Work
       </h2>
       <div class="filter-block">
         <div
@@ -31,7 +31,7 @@
               :class="value === '{{
                 item.filter
               }}' ? 'text-gray-800 dark:text-gray-300 lg:underline lg:underline-offset-4' : ''"
-              class="block px-6 py-1 text-center uppercase transition-colors filter hover:cursor-pointer dark:text-gray-100 hover:text-gray-500 dark:hover:text-gray-300 lg:px-0 lg:py-0"
+              class="block px-6 py-3 text-center uppercase transition-colors filter hover:cursor-pointer dark:text-gray-100 hover:text-gray-500 dark:hover:text-gray-300 lg:px-0 lg:py-0"
               data-filter="{{ item.filter }}"
               id="{{ item.filter }}"
             >
@@ -41,10 +41,11 @@
           </div>
           <button
             x-on:click="filterOpen = ! filterOpen"
-            class="flex items-center space-x-2 text-gray-700 focus:outline-hidden hover:cursor-pointer dark:text-gray-100"
+            :aria-label="filterOpen ? 'Close project filters' : 'Filter projects'"
+            class="flex items-center space-x-2 text-gray-700 hover:cursor-pointer dark:text-gray-100"
           >
-            <span class="text-xl uppercase dark:text-gray-100" x-text="filterOpen ? '' : 'Filter'">
-              Filter
+            <span class="text-xl uppercase dark:text-gray-100" x-text="filterOpen ? 'Close filters' : 'Filter work'">
+              Filter work
             </span>
 
             <div class="relative flex items-center justify-center w-10 h-10">
@@ -67,30 +68,47 @@
     </div>
 
     <div
-      class="relative grid grid-cols-none gap-8 collections 2xl:grid-col-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      class="relative grid grid-cols-none gap-8 collections 2xl:grid-cols-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
     >
       {% for item in portfolio %}
-        <figure data-groups="{{item.dataGroups}}"
-        class="rounded-xl portfolio overflow-hidden border border-gray-100 border-solid rounded-br-none {{
-          item.category
-  }} group drop-shadow-xl shadow-gray-400 dark:shadow-black/50 dark:border-gray-700"
-      >
+        <figure
+          data-groups="{{item.dataGroups}}"
+          class="relative rounded-xl portfolio overflow-hidden border border-gray-100 border-solid rounded-br-none {{
+            item.category
+          }} group drop-shadow-xl shadow-gray-400 dark:shadow-black/50 dark:border-gray-700"
+        >
           <a
-          data-gall aria-label="View full image of {{ item.title }}" data-vbtype=""
-          href="{% portfolioImage item.featuredImage %}"
-          class="absolute w-full h-full block  portfolio-link z-10"
-        ></a>
+            data-gall
+            aria-label="View full-size image for {{ item.title | sanitize }}{% if item.clientName %} for {{ item.clientName | sanitize }}{% endif %}"
+            title="{{ item.title | sanitize }}{% if item.clientName %} — {{ item.clientName | sanitize }}{% endif %}"
+            data-vbtype=""
+            href="{% portfolioImage item.featuredImage %}"
+            class="absolute inset-0 block portfolio-link z-10"
+          ></a>
           <img
             width="445"
             height="330"
             data-src="{% portfolioImage item.thumbnail %}"
-            alt="Featured Image of {{ item.title | sanitize }}"
-            class="portfolio-image lazy mb-0 h-[250px] w-full object-cover transition-transform group-hover:-translate-y-10"
-/>
-          <figcaption
-            class="absolute bottom-0 left-0 w-full px-5 py-4 transition-transform translate-y-full bg-gray-100 portfolio-info dark:bg-gray-800 group-hover:translate-y-0"
-          >
+            alt="{{ item.imageAlt | sanitize | default('Preview of ' + item.title) }}"
+            class="portfolio-image lazy mb-0 h-[250px] w-full object-cover"
+          />
+          <figcaption class="relative z-20 px-5 py-4 bg-gray-100 dark:bg-gray-800">
             <h3 class="mb-0 text-gray-700 dark:text-gray-100">{{ item.title | sanitize }}</h3>
+            {% if item.clientName %}
+              <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">For {{ item.clientName | sanitize }}</p>
+            {% endif %}
+            {% set proof = item.content | sanitize | truncate(140, true, '…') %}
+            {% if proof %}
+              <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">{{ proof }}</p>
+            {% endif %}
+            {% if item.clientWebsite %}
+              <a
+                href="{{ item.clientWebsite }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-block mt-2 text-sm font-semibold text-gray-700 underline dark:text-gray-100"
+              >Visit website</a>
+            {% endif %}
           </figcaption>
         </figure>
       {% endfor %}

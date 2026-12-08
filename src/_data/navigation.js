@@ -11,4 +11,8 @@ export default [
     name: 'Testimonials',
     route: 'testimonials',
   },
+  {
+    name: 'Contact',
+    route: 'contact',
+  },
 ]

@@ -29,3 +29,18 @@ function toggleDarkMode(isDark) {
     console.error('Element with ID "toggle-dark-mode" not found.')
   }
 }
+
+const contactSection = document.querySelector('#contact')
+const socialFooter = document.querySelector('footer.fixed')
+
+if (contactSection && socialFooter && 'IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      socialFooter.classList.toggle('opacity-0', entry.isIntersecting)
+      socialFooter.classList.toggle('pointer-events-none', entry.isIntersecting)
+    },
+    { threshold: 0.1 }
+  )
+
+  observer.observe(contactSection)
+}

@@ -6,3 +6,7 @@ node_modules
 .acclaimed.json
 .wrangler
 .dev.vars
+.omp/
+.agents/
+.agent/
+.impeccable/

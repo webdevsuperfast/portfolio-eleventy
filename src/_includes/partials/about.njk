@@ -9,6 +9,9 @@
       >
         {{ site.pageTitle  }}
       </h1>
+      <p class="mt-4 text-lg font-semibold text-gray-700 dark:text-gray-200 sm:text-xl">
+        Rotsen Mark Acob · WordPress developer &amp; web designer
+      </p>
       <div class="py-8 text-xl md:text-2xl md:py-12">
         {{ site.pageContent | sanitize }}
       </div>
@@ -19,8 +22,16 @@
           id="open-contact"
           class="block px-8 py-3 mb-5 text-xl text-center uppercase transition-all bg-gray-700 border-2 border-gray-700 rounded-br-none md:mb-0 rounded-xl dark:border-gray-100 dark:bg-gray-100 dark:text-gray-900 hover:bg-transparent hover:text-gray-700 dark:hover:text-gray-100 dark:hover:bg-transparent sm:inline-block lg:px-10 lg:py-3 lg:text-2xl"
         >
-          Free Consultation
+          Request a Free Consultation
         </a>
+      </div>
+      <div class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-lg">
+        {% if site.resume %}
+          <a href="{{ site.resume }}" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-gray-500 dark:hover:text-gray-300">Résumé</a>
+        {% endif %}
+        {% if site.email_address %}
+          <a href="mailto:{{ site.email_address }}" class="underline underline-offset-4 hover:text-gray-500 dark:hover:text-gray-300">Email me</a>
+        {% endif %}
       </div>
     </div>
   </div>
