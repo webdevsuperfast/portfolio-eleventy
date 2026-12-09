@@ -10,3 +10,6 @@ node_modules
 .agents/
 .agent/
 .impeccable/
+agent/
+*-audit/
+.claude/
