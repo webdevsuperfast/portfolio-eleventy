@@ -3,6 +3,37 @@ const status = document.querySelector('#form-status')
 const success = document.querySelector('#form-success')
 const button = form?.querySelector('button[type="submit"]')
 
+const turnstileWidget = document.querySelector('.cf-turnstile')
+
+if (turnstileWidget) {
+  let turnstileRequested = false
+  const loadTurnstile = () => {
+    if (turnstileRequested) return
+    turnstileRequested = true
+    const script = document.createElement('script')
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'
+    script.async = true
+    script.defer = true
+    document.head.append(script)
+  }
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          loadTurnstile()
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '200px' }
+    )
+    observer.observe(turnstileWidget)
+  } else {
+    loadTurnstile()
+  }
+
+  form?.addEventListener('focusin', loadTurnstile, { once: true })
+}
 if (form && status && button) {
   const originalLabel = button.textContent
   const fallbackEmail = () => {
