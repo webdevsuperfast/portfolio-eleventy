@@ -17,7 +17,8 @@
         }
       })()
     </script>
-    <title>{{ site.title }}</title>
+    <title>{{ title or site.title }}</title>
+    <link rel="canonical" href="{{ site.url }}{{ page.url | url }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Recursive:wght@400..700&amp;display=swap" rel="stylesheet">
@@ -37,9 +38,6 @@
     <link rel="stylesheet" href="/assets/main.bundle.css" media="all">
 
     <script src="/assets/main.bundle.js" defer></script>
-    {% if site.turnstile_site_key %}
-      <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-    {% endif %}
 
     {% if (site.google_site_verification) %}
       <meta
@@ -57,9 +55,9 @@
 
     <meta name="description" content="{{ site.description }}"/>
     <meta property="og:type" content="website"/>
-    <meta property="og:title" content="{{ site.title }}"/>
+    <meta property="og:title" content="{{ title or site.title }}"/>
     <meta property="og:description" content="{{ site.description }}"/>
-    {% if site.url %}<meta property="og:url" content="{{ site.url }}"/>{% endif %}
+    {% if site.url %}<meta property="og:url" content="{{ site.url }}{{ page.url | url }}"/>{% endif %}
     <meta name="twitter:card" content="summary"/>
     <link
       rel="shortcut icon"
@@ -93,6 +91,35 @@
     <meta name="msapplication-TileColor" content="#da532c"/>
     <meta name="theme-color" content="#f4f0e6" media="(prefers-color-scheme: light)"/>
     <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)"/>
+    {% if page.url == '/' %}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "name": {{ site.author | dump | safe }},
+        "url": "{{ site.url }}/",
+        "mainEntity": {
+          "@type": "Person",
+          "name": {{ site.author | dump | safe }},
+          "url": "{{ site.url }}/",
+          "jobTitle": {{ site.job_title | dump | safe }},
+          "description": "WordPress developer and web designer building responsive, user-friendly websites.",
+          "sameAs": [
+            "https://github.com/webdevsuperfast",
+            "https://www.linkedin.com/in/acobrotsen",
+            "https://profiles.wordpress.org/frodobean"
+          ],
+          "knowsAbout": [
+            "WordPress",
+            "Web design",
+            "Responsive web development",
+            "WordPress troubleshooting",
+            "Web API integration"
+          ]
+        }
+      }
+    </script>
+    {% endif %}
   </head>
   <body
   class="bg-vellum-100 font-sans text-graphite-800 antialiased dark:bg-graphite-950 dark:text-vellum-100"
