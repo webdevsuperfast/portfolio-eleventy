@@ -46,16 +46,20 @@ async function requestInformation() {
     console.error(error)
   }
 
+  const siteUrl = (SITE_URL || 'https://www.rotsenacob.com').replace(/\/+$/, '')
+
   const siteInfoFormatted = {
     title: siteInfo[0]?.seo?.title,
     description: siteInfo[0]?.seo?.metaDesc,
     pageTitle: siteInfo[0]?.title,
     pageContent: siteInfo[0]?.content,
+    author: 'Rotsen Mark Acob',
+    job_title: 'WordPress Developer & Web Designer',
     google_site_verification: GOOGLE_SITE_VERIFICATION,
     microsoft_site_verification: MICROSOFT_SITE_VERIFICATION,
     resume: RESUME,
     email_address: EMAIL_ADDRESS,
-    url: SITE_URL,
+    url: siteUrl,
     turnstile_site_key: TURNSTILE_SITE,
   }
 
