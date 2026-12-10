@@ -6,7 +6,6 @@ const {
   EMAIL_ADDRESS,
   RESUME,
   SITE_URL,
-  TURNSTILE_SITE,
 } = config
 
 import { graphqlRequest } from '../../graphql-client.js'
@@ -60,7 +59,6 @@ async function requestInformation() {
     resume: RESUME,
     email_address: EMAIL_ADDRESS,
     url: siteUrl,
-    turnstile_site_key: TURNSTILE_SITE,
   }
 
   return siteInfoFormatted

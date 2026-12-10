@@ -8,10 +8,8 @@ export async function onRequestPost(context) {
       : new Response(message, { status })
 
   try {
-    const ip = context.request.headers.get('CF-Connecting-IP')
     const formData = await context.request.formData()
     const userAgent = context.request.headers.get('user-agent')
-    const token = formData.get('cf-turnstile-response')
     const fields = extractFormData(formData, context.env)
 
     if (
@@ -26,22 +24,6 @@ export async function onRequestPost(context) {
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.get('fmail'))) {
       return respondError('Please enter a valid email address.', 400)
-    }
-    if (!token) {
-      return respondError('Please complete the verification challenge.', 400)
-    }
-
-    const tokenValidated = await validateToken(
-      ip,
-      token,
-      context.env.TURNSTILE_SECRET
-    )
-
-    if (!tokenValidated) {
-      return respondError(
-        'Verification failed. Please complete the challenge again.',
-        403
-      )
     }
 
     const submission = await submitHandler(fields, context.env, userAgent)
@@ -59,37 +41,6 @@ export async function onRequestPost(context) {
     console.error(e)
     return respondError('Something went wrong while sending your message.', 500)
   }
-}
-
-async function validateToken(ip, token, secret) {
-  if (!secret) {
-    throw new Error('TURNSTILE_SECRET is not configured')
-  }
-
-  const formData = new FormData()
-  formData.append('secret', secret)
-  formData.append('response', token)
-  if (ip) {
-    formData.append('remoteip', ip)
-  }
-
-  const url = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
-
-  const response = await fetch(url, {
-    body: formData,
-    method: 'POST',
-    signal: AbortSignal.timeout(10000),
-  })
-
-  if (!response.ok) {
-    throw new Error('Failed to validate token')
-  }
-
-  const data = await response.json()
-  if (!data.success) {
-    console.error('Turnstile validation failed:', data['error-codes'])
-  }
-  return data.success === true
 }
 
 function extractFormData(formData, env) {
