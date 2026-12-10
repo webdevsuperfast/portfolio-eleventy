@@ -1,38 +1,46 @@
 export async function onRequestPost(context) {
   try {
-    const ip = context.request.headers.get('CF-Connecting-IP')
-    const formData = await context.request.formData()
-    const userAgent = await context.request.headers.get('user-agent')
+    const { request, env } = context
+    const ip = request.headers.get('CF-Connecting-IP')
+    const formData = await request.formData()
+    const userAgent = request.headers.get('user-agent')
     const token = formData.get('cf-turnstile-response')
 
     if (!token) {
-      return new Response('Missing Turnstile token.', { status: 400 })
+      return respond(request, 'Missing Turnstile token.', 400)
     }
 
-    const tokenValidated = await validateToken(
-      ip,
-      token,
-      context.env.TURNSTILE_SECRET
-    )
+    const tokenValidated = await validateToken(ip, token, env.TURNSTILE_SECRET)
 
     if (!tokenValidated) {
-      return new Response('Token validation failed.', { status: 403 })
+      return respond(request, 'Token validation failed.', 403)
     }
 
-    const submission = await submitHandler(
-      extractFormData(formData),
-      context.env,
-      userAgent
-    )
-    if (!submission) {
-      return new Response('Error', { status: 403 })
-    } else {
-      return Response.redirect(context.env.SITE_URL)
+    await submitHandler(extractFormData(formData), env, userAgent)
+
+    if (wantsJson(request)) {
+      return Response.json({ ok: true })
     }
+
+    if (!env.SITE_URL) {
+      return new Response('Message sent.', { status: 200 })
+    }
+
+    return Response.redirect(env.SITE_URL)
   } catch (e) {
     console.error(e)
-    return new Response('Error sending message.', { status: 500 })
+    return respond(context.request, 'Error sending message.', 500)
   }
+}
+
+function wantsJson(request) {
+  return request.headers.get('accept')?.includes('application/json') ?? false
+}
+
+function respond(request, message, status) {
+  return wantsJson(request)
+    ? Response.json({ error: message }, { status })
+    : new Response(message, { status })
 }
 
 async function validateToken(ip, token, TURNSTILE_SECRET) {
@@ -65,36 +73,31 @@ async function validateToken(ip, token, TURNSTILE_SECRET) {
 function extractFormData(formData) {
   const data = new FormData()
 
-  data.append('fname', formData.get('name'))
-  data.append('fmail', formData.get('email'))
-  data.append('fwebsite', formData.get('website'))
-  data.append('fservice', formData.get('services'))
-  data.append('fmessage', formData.get('message'))
+  data.append('fname', formData.get('name') ?? '')
+  data.append('fmail', formData.get('email') ?? '')
+  data.append('fwebsite', formData.get('website') ?? '')
+  data.append('fservice', formData.get('services') ?? '')
+  data.append('fmessage', formData.get('message') ?? '')
   data.append('_wpcf7_unit_tag', '1d3501d')
 
   return data
 }
 
 async function submitHandler(formData, env, userAgent) {
-  try {
-    const response = await fetch(
-      `${env.WP_SITE_URL}/wp-json/contact-form-7/v1/contact-forms/3/feedback`,
-      {
-        method: 'POST',
-        headers: {
-          'User-Agent': userAgent,
-        },
-        body: formData,
-      }
-    )
-
-    if (!response.ok) {
-      throw new Error('Failed to submit form data to Contact Form 7')
+  const response = await fetch(
+    `${env.WP_SITE_URL}/wp-json/contact-form-7/v1/contact-forms/3/feedback`,
+    {
+      method: 'POST',
+      headers: {
+        'User-Agent': userAgent ?? '',
+      },
+      body: formData,
     }
+  )
 
-    return response
-  } catch (e) {
-    console.error(e)
-    // Handle submission error
+  if (!response.ok) {
+    throw new Error(
+      `Failed to submit form data to Contact Form 7 (${response.status})`
+    )
   }
 }
