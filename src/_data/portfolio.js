@@ -1,16 +1,12 @@
-import { graphqlRequest } from '../../graphql-client.js'
+import { graphqlPaginate } from '../../graphql-client.js'
 
 async function requestPortfolio() {
   const portfolios = []
-  const itemsPerRequest = 50
-  const afterCursor = ''
 
-  const graphqlQuery = {
-    operationName: 'portfolioRequest',
-    query: `query portfolioRequest {
+  const graphqlQuery = `query portfolioRequest($first: Int, $after: String) {
       allPortfolio(
-        first: ${itemsPerRequest}
-        after: "${afterCursor}"
+        first: $first
+        after: $after
         where: {orderby: {field: TITLE, order: ASC}}
         ) {
         nodes {
@@ -39,17 +35,17 @@ async function requestPortfolio() {
         }
         pageInfo {
           hasNextPage
-          hasPreviousPage
           endCursor
-          startCursor
         }
       }
-    }`,
-  }
+    }`
 
   try {
-    const data = await graphqlRequest(graphqlQuery)
-    const portfolioNodes = data?.allPortfolio?.nodes ?? []
+    const portfolioNodes = await graphqlPaginate({
+      operationName: 'portfolioRequest',
+      query: graphqlQuery,
+      connection: (data) => data?.allPortfolio,
+    })
 
     for (const item of portfolioNodes) {
       const thumbnail =
