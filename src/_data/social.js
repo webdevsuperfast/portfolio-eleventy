@@ -1,16 +1,14 @@
-import { graphqlRequest } from '../../graphql-client.js'
+import { graphqlPaginate } from '../../graphql-client.js'
 
 async function requestSocial() {
   let social = []
 
-  const graphqlQuery = {
-    operationName: 'socialRequest',
-    query: `query socialRequest {
+  const graphqlQuery = `query socialRequest($first: Int, $after: String) {
       menu(
         id: "Social Media"
         idType: NAME
         ) {
-        menuItems {
+        menuItems(first: $first, after: $after) {
           nodes {
             id
             url
@@ -19,20 +17,18 @@ async function requestSocial() {
           }
           pageInfo {
             hasNextPage
-            hasPreviousPage
             endCursor
-            startCursor
           }
         }
       }
-    }`,
-  }
+    }`
 
   try {
-    const data = await graphqlRequest(graphqlQuery)
-    if (data?.menu?.menuItems?.nodes) {
-      social = social.concat(data.menu.menuItems.nodes)
-    }
+    social = await graphqlPaginate({
+      operationName: 'socialRequest',
+      query: graphqlQuery,
+      connection: (data) => data?.menu?.menuItems,
+    })
   } catch (error) {
     console.error(error)
   }
