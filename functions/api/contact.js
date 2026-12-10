@@ -120,15 +120,20 @@ async function submitHandler(formData, env, userAgent) {
   }
 
   try {
+    if (!env.WP_SITE_URL) {
+      throw new Error('WP_SITE_URL is not configured')
+    }
     const response = await fetch(
-      `${env.WP_SITE_URL}/wp-json/contact-form-7/v1/contact-forms/3/feedback`,
+      `${env.WP_SITE_URL}/wp-json/contact-form-7/v1/contact-forms/3/feedback?_wpcf7_unit_tag=${encodeURIComponent(
+        formData.get('_wpcf7_unit_tag')
+      )}`,
       {
         method: 'POST',
         headers: {
           ...(userAgent ? { 'User-Agent': userAgent } : {}),
         },
         body: formData,
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(30000),
       }
     )
     const result = await response.json().catch(() => null)
