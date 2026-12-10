@@ -3,36 +3,81 @@ const status = document.querySelector('#form-status')
 const success = document.querySelector('#form-success')
 const button = form?.querySelector('button[type="submit"]')
 
-const turnstileWidget = document.querySelector('.cf-turnstile')
+const turnstileContainer = document.querySelector('[data-turnstile]')
+let turnstileWidgetId = null
 
-if (turnstileWidget) {
-  let turnstileRequested = false
-  const loadTurnstile = () => {
-    if (turnstileRequested) return
-    turnstileRequested = true
-    const script = document.createElement('script')
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'
-    script.async = true
-    script.defer = true
-    document.head.append(script)
-  }
+if (turnstileContainer) {
+  const isSupportedProtocol =
+    window.location.protocol === 'http:' ||
+    window.location.protocol === 'https:'
 
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          loadTurnstile()
-          observer.disconnect()
-        }
-      },
-      { rootMargin: '200px' }
-    )
-    observer.observe(turnstileWidget)
+  if (!isSupportedProtocol) {
+    // Turnstile only supports http(s); loading it over file:// throws a security error.
+    turnstileContainer.hidden = true
+    if (status) {
+      status.textContent =
+        'Form verification requires the deployed site. Use the email link instead.'
+    }
   } else {
-    loadTurnstile()
-  }
+    let turnstileRequested = false
+    const loadTurnstile = () => {
+      if (turnstileRequested) return
+      turnstileRequested = true
+      const script = document.createElement('script')
+      script.src =
+        'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+      script.async = true
+      script.addEventListener(
+        'load',
+        () => {
+          turnstileWidgetId = window.turnstile.render(turnstileContainer, {
+            sitekey: turnstileContainer.dataset.sitekey,
+            'error-callback': (errorCode) => {
+              console.error('Turnstile error:', errorCode)
+              if (status) {
+                status.textContent =
+                  'Verification could not load. Please refresh the page or use the email link instead.'
+              }
+            },
+            'expired-callback': () => {
+              if (turnstileWidgetId !== null) {
+                window.turnstile.reset(turnstileWidgetId)
+              }
+            },
+          })
+        },
+        { once: true }
+      )
+      script.addEventListener(
+        'error',
+        () => {
+          if (status) {
+            status.textContent =
+              'Verification could not load. Please refresh the page or use the email link instead.'
+          }
+        },
+        { once: true }
+      )
+      document.head.append(script)
+    }
 
-  form?.addEventListener('focusin', loadTurnstile, { once: true })
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            loadTurnstile()
+            observer.disconnect()
+          }
+        },
+        { rootMargin: '200px' }
+      )
+      observer.observe(turnstileContainer)
+    } else {
+      loadTurnstile()
+    }
+
+    form?.addEventListener('focusin', loadTurnstile, { once: true })
+  }
 }
 if (form && status && button) {
   const originalLabel = button.textContent
@@ -73,7 +118,8 @@ if (form && status && button) {
 
       if (response.ok) {
         form.reset()
-        if (window.turnstile) window.turnstile.reset()
+        if (turnstileWidgetId !== null)
+          window.turnstile.reset(turnstileWidgetId)
         if (success) {
           form.classList.add('hidden')
           success.classList.remove('hidden')
