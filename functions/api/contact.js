@@ -45,8 +45,8 @@ export async function onRequestPost(context) {
     }
 
     const submission = await submitHandler(fields, context.env, userAgent)
-    if (!submission) {
-      return respondError("Your message couldn't be sent right now.", 502)
+    if (!submission.ok) {
+      return respondError(submission.message, submission.status)
     }
 
     if (wantsJson) {
@@ -104,14 +104,21 @@ function extractFormData(formData, env) {
   data.append('fwebsite', value('website'))
   data.append('fservice', value('services'))
   data.append('fmessage', value('message'))
-  if (env.WPCF7_UNIT_TAG) {
-    data.append('_wpcf7_unit_tag', env.WPCF7_UNIT_TAG)
+  if (!env.WPCF7_UNIT_TAG) {
+    throw new Error('WPCF7_UNIT_TAG is not configured')
   }
+  data.append('_wpcf7_unit_tag', env.WPCF7_UNIT_TAG)
 
   return data
 }
 
 async function submitHandler(formData, env, userAgent) {
+  const fallback = {
+    ok: false,
+    status: 502,
+    message: "Your message couldn't be sent right now.",
+  }
+
   try {
     const response = await fetch(
       `${env.WP_SITE_URL}/wp-json/contact-form-7/v1/contact-forms/3/feedback`,
@@ -126,19 +133,49 @@ async function submitHandler(formData, env, userAgent) {
     )
     const result = await response.json().catch(() => null)
 
-    if (!response.ok || result?.status !== 'mail_sent') {
+    if (!response.ok) {
       console.error(
-        'Contact Form 7 submission failed:',
+        'Contact Form 7 request failed:',
         response.status,
-        result?.status,
+        result?.code,
         result?.message
       )
-      return null
+      return fallback
     }
 
-    return result
+    if (result?.status === 'mail_sent') {
+      return { ok: true }
+    }
+
+    if (result?.status === 'validation_failed') {
+      const labels = {
+        fname: 'Name',
+        fmail: 'Email',
+        fwebsite: 'Website',
+        fservice: 'Service',
+        fmessage: 'Project details',
+      }
+      const invalidFields = result.invalid_fields || []
+      const message = invalidFields
+        .map(({ field, message }) => `${labels[field] || field}: ${message}`)
+        .join(' ')
+
+      console.error('Contact Form 7 validation failed:', invalidFields)
+      return {
+        ok: false,
+        status: 400,
+        message: message || 'Check the form fields and try again.',
+      }
+    }
+
+    console.error(
+      'Contact Form 7 submission failed:',
+      result?.status,
+      result?.message
+    )
+    return fallback
   } catch (e) {
     console.error(e)
-    return null
+    return fallback
   }
 }
