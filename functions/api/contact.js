@@ -12,14 +12,17 @@ export async function onRequestPost(context) {
     const formData = await context.request.formData()
     const userAgent = context.request.headers.get('user-agent')
     const token = formData.get('cf-turnstile-response')
-    const fields = extractFormData(formData)
+    const fields = extractFormData(formData, context.env)
 
     if (
       !fields.get('fname')?.trim() ||
       !fields.get('fmail')?.trim() ||
       !fields.get('fmessage')?.trim()
     ) {
-      return respondError('Enter your name, email address, and project details.', 400)
+      return respondError(
+        'Enter your name, email address, and project details.',
+        400
+      )
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.get('fmail'))) {
       return respondError('Please enter a valid email address.', 400)
@@ -49,18 +52,26 @@ export async function onRequestPost(context) {
     if (wantsJson) {
       return Response.json({ ok: true })
     }
-    return Response.redirect(context.env.SITE_URL)
+    return Response.redirect(
+      context.env.SITE_URL || new URL('/', context.request.url).toString()
+    )
   } catch (e) {
     console.error(e)
     return respondError('Something went wrong while sending your message.', 500)
   }
 }
 
-async function validateToken(ip, token, TURNSTILE_SECRET) {
+async function validateToken(ip, token, secret) {
+  if (!secret) {
+    throw new Error('TURNSTILE_SECRET is not configured')
+  }
+
   const formData = new FormData()
-  formData.append('secret', TURNSTILE_SECRET)
+  formData.append('secret', secret)
   formData.append('response', token)
-  formData.append('remoteip', ip)
+  if (ip) {
+    formData.append('remoteip', ip)
+  }
 
   const url = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 
@@ -75,18 +86,27 @@ async function validateToken(ip, token, TURNSTILE_SECRET) {
   }
 
   const data = await response.json()
-  return data.success
+  if (!data.success) {
+    console.error('Turnstile validation failed:', data['error-codes'])
+  }
+  return data.success === true
 }
 
-function extractFormData(formData) {
+function extractFormData(formData, env) {
   const data = new FormData()
+  const value = (name) => {
+    const entry = formData.get(name)
+    return typeof entry === 'string' ? entry.trim() : ''
+  }
 
-  data.append('fname', formData.get('name'))
-  data.append('fmail', formData.get('email'))
-  data.append('fwebsite', formData.get('website'))
-  data.append('fservice', formData.get('services'))
-  data.append('fmessage', formData.get('message'))
-  data.append('_wpcf7_unit_tag', '1d3501d')
+  data.append('fname', value('name'))
+  data.append('fmail', value('email'))
+  data.append('fwebsite', value('website'))
+  data.append('fservice', value('services'))
+  data.append('fmessage', value('message'))
+  if (env.WPCF7_UNIT_TAG) {
+    data.append('_wpcf7_unit_tag', env.WPCF7_UNIT_TAG)
+  }
 
   return data
 }
@@ -104,13 +124,21 @@ async function submitHandler(formData, env, userAgent) {
         signal: AbortSignal.timeout(10000),
       }
     )
+    const result = await response.json().catch(() => null)
 
-    if (!response.ok) {
-      throw new Error('Failed to submit form data to Contact Form 7')
+    if (!response.ok || result?.status !== 'mail_sent') {
+      console.error(
+        'Contact Form 7 submission failed:',
+        response.status,
+        result?.status,
+        result?.message
+      )
+      return null
     }
 
-    return response
+    return result
   } catch (e) {
     console.error(e)
+    return null
   }
 }
