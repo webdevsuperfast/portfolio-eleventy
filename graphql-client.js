@@ -46,3 +46,41 @@ export async function graphqlRequest(graphqlQuery) {
 
   return data
 }
+
+export async function graphqlPaginate({
+  operationName,
+  query,
+  connection,
+  pageSize = 50,
+}) {
+  const nodes = []
+  let after = ''
+  let previousCursor
+
+  for (;;) {
+    const data = await graphqlRequest({
+      operationName,
+      query,
+      variables: { after, first: pageSize },
+    })
+
+    const page = connection(data)
+    if (!page) break
+
+    nodes.push(...(page.nodes ?? []))
+
+    const endCursor = page.pageInfo?.endCursor
+    if (
+      !page.pageInfo?.hasNextPage ||
+      !endCursor ||
+      endCursor === previousCursor
+    ) {
+      break
+    }
+
+    previousCursor = endCursor
+    after = endCursor
+  }
+
+  return nodes
+}
