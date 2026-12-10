@@ -5,6 +5,10 @@ export async function onRequestPost(context) {
     const userAgent = await context.request.headers.get('user-agent')
     const token = formData.get('cf-turnstile-response')
 
+    if (!token) {
+      return new Response('Missing Turnstile token.', { status: 400 })
+    }
+
     const tokenValidated = await validateToken(
       ip,
       token,
@@ -32,10 +36,16 @@ export async function onRequestPost(context) {
 }
 
 async function validateToken(ip, token, TURNSTILE_SECRET) {
+  if (!TURNSTILE_SECRET) {
+    throw new Error('TURNSTILE_SECRET is not configured')
+  }
+
   const formData = new FormData()
   formData.append('secret', TURNSTILE_SECRET)
   formData.append('response', token)
-  formData.append('remoteip', ip)
+  if (ip) {
+    formData.append('remoteip', ip)
+  }
 
   const url = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 

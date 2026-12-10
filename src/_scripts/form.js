@@ -64,6 +64,7 @@ if (form && status && button) {
       button.disabled = false
       button.removeAttribute('aria-busy')
       button.textContent = originalLabel
+      window.turnstile?.reset()
     }
   })
 }
