@@ -1,14 +1,12 @@
-import { graphqlRequest } from '../../graphql-client.js'
+import { graphqlPaginate } from '../../graphql-client.js'
 
 async function requestTestimonial() {
   let testimonials = []
-  const afterCursor = ''
 
-  const graphqlQuery = {
-    operationName: 'testimonialRequest',
-    query: `query testimonialRequest {
+  const graphqlQuery = `query testimonialRequest($first: Int, $after: String) {
       testimonials(
-        after: "${afterCursor}" 
+        first: $first
+        after: $after
         where: {orderby: {field: TITLE, order: ASC}}
         ) {
         nodes {
@@ -30,19 +28,17 @@ async function requestTestimonial() {
         }
         pageInfo {
           hasNextPage
-          hasPreviousPage
           endCursor
-          startCursor
         }
       }
-    }`,
-  }
+    }`
 
   try {
-    const data = await graphqlRequest(graphqlQuery)
-    if (data?.testimonials?.nodes) {
-      testimonials = testimonials.concat(data.testimonials.nodes)
-    }
+    testimonials = await graphqlPaginate({
+      operationName: 'testimonialRequest',
+      query: graphqlQuery,
+      connection: (data) => data?.testimonials,
+    })
   } catch (error) {
     console.error(error)
   }
