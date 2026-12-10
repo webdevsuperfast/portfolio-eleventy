@@ -1,16 +1,12 @@
-import { graphqlRequest } from '../../graphql-client.js'
+import { graphqlPaginate } from '../../graphql-client.js'
 
 const requestCategory = async () => {
-  let afterCursor = ''
-  let itemsPerRequest = 10
   let categories = []
 
-  const graphqlQuery = {
-    operationName: 'categoryRequest',
-    query: `query categoryRequest {
+  const graphqlQuery = `query categoryRequest($first: Int, $after: String) {
       portfolioCategories(
-        first: ${itemsPerRequest} 
-        after: "${afterCursor}"
+        first: $first
+        after: $after
         where: {orderby: NAME, order: ASC, hideEmpty: true}
         ) {
         nodes {
@@ -20,19 +16,17 @@ const requestCategory = async () => {
         }
         pageInfo {
           hasNextPage
-          hasPreviousPage
           endCursor
-          startCursor
         }
       }
-    }`,
-  }
+    }`
 
   try {
-    const data = await graphqlRequest(graphqlQuery)
-    if (data?.portfolioCategories?.nodes) {
-      categories = categories.concat(data.portfolioCategories.nodes)
-    }
+    categories = await graphqlPaginate({
+      operationName: 'categoryRequest',
+      query: graphqlQuery,
+      connection: (data) => data?.portfolioCategories,
+    })
   } catch (error) {
     console.error(error)
   }
