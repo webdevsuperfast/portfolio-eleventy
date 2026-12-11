@@ -7,6 +7,7 @@ const {
   RESUME,
   SITE_URL,
   TURNSTILE_SITE,
+  WP_SITE_URL,
 } = config
 
 import { graphqlRequest } from '../../graphql-client.js'
@@ -61,6 +62,7 @@ async function requestInformation() {
     email_address: EMAIL_ADDRESS,
     turnstile_site_key: TURNSTILE_SITE,
     url: siteUrl,
+    wp_site_url: (WP_SITE_URL || '').replace(/\/+$/, ''),
   }
 
   return siteInfoFormatted
