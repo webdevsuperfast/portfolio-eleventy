@@ -8,6 +8,10 @@ export default [
     route: 'portfolio',
   },
   {
+    name: 'Experience',
+    route: 'employment',
+  },
+  {
     name: 'Testimonials',
     route: 'testimonials',
   },

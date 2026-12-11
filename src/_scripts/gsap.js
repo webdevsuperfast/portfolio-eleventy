@@ -1,7 +1,8 @@
 import { gsap } from 'gsap'
 import { Flip } from 'gsap/Flip'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-gsap.registerPlugin(Flip)
+gsap.registerPlugin(Flip, ScrollTrigger)
 
 const items = gsap.utils.toArray('.portfolio'),
   emptyState = document.querySelector('#portfolio-empty'),
@@ -50,3 +51,28 @@ function applyFilter(filter) {
 window.addEventListener('portfolio:filter', (event) => {
   applyFilter(event.detail?.filter || 'all')
 })
+
+// Work history: each sheet settles into the stack as the next scrolls over it.
+const timeline = document.querySelector('[data-timeline]')
+
+if (timeline && !reducedMotion.matches) {
+  const sheets = gsap.utils.toArray('[data-timeline-entry]', timeline)
+
+  sheets.forEach((sheet, index) => {
+    const next = sheets[index + 1]
+    if (!next) return
+
+    gsap.set(sheet, { transformOrigin: 'top left' })
+
+    gsap.to(sheet, {
+      scale: Math.max(0.9, 1 - (sheets.length - index - 1) * 0.02),
+      ease: 'none',
+      scrollTrigger: {
+        trigger: next,
+        start: 'top 70%',
+        end: 'top 10%',
+        scrub: true,
+      },
+    })
+  })
+}

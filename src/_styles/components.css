@@ -71,3 +71,20 @@
 .vbox-close {
   @apply text-vellum-100;
 }
+
+.timeline-sheet {
+  @apply relative border border-graphite-800/20 bg-vellum-50 dark:border-vellum-100/15 dark:bg-graphite-900;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .timeline-sheet {
+    position: sticky;
+    top: calc(4.75rem + var(--stack-index, 0) * 0.375rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  .timeline-sheet {
+    top: calc(5.75rem + var(--stack-index, 0) * 0.375rem);
+  }
+}

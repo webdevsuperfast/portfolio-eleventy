@@ -16,7 +16,7 @@
       </div>
       <div class="tb-cell border-b sm:border-b-0 sm:border-r">
         <span class="tb-key">Set</span>
-        04 sheets
+        05 sheets
       </div>
       <div class="tb-cell border-r">
         <span class="tb-key">Issued</span>
@@ -30,11 +30,21 @@
 
     <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-14">
       <div>
-        <h1 class="sheet-title [font-stretch:125%] text-balance">
-          {{ site.job_title }}
-          <span class="mt-4 block font-note text-[11px] font-normal uppercase tracking-[0.22em] text-graphite-500 dark:text-vellum-300">{{ site.author }}</span>
-        </h1>
-        <p class="mt-5 max-w-[52ch] text-pretty font-note text-xs uppercase tracking-[0.18em] text-prussian-700 dark:text-prussian-300">{{ site.pageTitle }}</p>
+        <p class="meta max-w-[52ch] text-pretty">{{ site.pageTitle }}</p>
+        <h1 class="sheet-title mt-4 [font-stretch:125%] text-balance">{{ site.job_title }}</h1>
+        {# The WP copy opens in the third person; drop the name and carry it in the first person. #}
+        {% set aboutCopy = site.pageContent | sanitize %}
+        {% if 'Rotsen Mark Acob is a WordPress developer and web designer.' in aboutCopy %}
+          {% set aboutCopy = aboutCopy
+            | replace('Rotsen Mark Acob is a WordPress developer and web designer.', 'I am a WordPress developer and web designer.')
+            | replace('He builds', 'I build')
+            | replace('His portfolio', 'My portfolio')
+            | replace('Tell him what you are building', 'Tell me what you are building')
+            | replace('integrates web APIs, and works on', 'integrate web APIs, and work on')
+            | replace('and responds within', 'and respond within')
+            | replace('he follows up', 'I follow up') %}
+        {% endif %}
+        <div class="mt-6 max-w-[65ch] text-pretty text-lg leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_p]:mb-4 [&_p:last-child]:mb-0">{{ aboutCopy | safe }}</div>
 
         <div class="mt-8 flex flex-col gap-3 border-t border-graphite-800/25 pt-5 dark:border-vellum-100/20 sm:flex-row sm:items-stretch">
           {% if portfolio.length %}
@@ -62,6 +72,16 @@
           {% endif %}
           <a href="#contact" id="open-contact" class="btn btn-solid">Request a Free Consultation</a>
         </div>
+        {% if site.resume or site.email_address %}
+        <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[11px] uppercase tracking-[0.12em]">
+          {% if site.resume %}
+            <a href="{{ site.resume }}" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-stamp-500">Résumé ↗</a>
+          {% endif %}
+          {% if site.email_address %}
+            <a href="mailto:{{ site.email_address }}" class="underline underline-offset-4 hover:text-stamp-500">Email</a>
+          {% endif %}
+        </div>
+        {% endif %}
       </div>
 
       <figure class="justify-self-start lg:justify-self-end">
@@ -75,25 +95,27 @@
           aria-labelledby="elev-title elev-desc"
         >
           <title id="elev-title">Elevation of this page</title>
-          <desc id="elev-desc">A measured drawing of the page as four stacked sheets: cover, selected work, field notes and submittal.</desc>
+          <desc id="elev-desc">A measured drawing of the page as five stacked sheets: cover, selected work, record of experience, field notes and submittal.</desc>
 
           <rect x="56" y="24" width="128" height="292" class="draw" style="--draw-length: 840"/>
-          <path d="M56 97h128M56 170h128M56 243h128" stroke-dasharray="3 3" opacity="0.5"/>
+          <path d="M56 82h128M56 141h128M56 199h128M56 258h128" stroke-dasharray="3 3" opacity="0.5"/>
 
           <text x="64" y="45" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-00 COVER</text>
-          <text x="64" y="118" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-01 WORK</text>
-          <text x="64" y="191" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-02 NOTES</text>
-          <text x="64" y="264" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-03 SUBMITTAL</text>
+          <text x="64" y="103" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-01 WORK</text>
+          <text x="64" y="162" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-02 RECORD</text>
+          <text x="64" y="220" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-03 NOTES</text>
+          <text x="64" y="279" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-04 SUBMITTAL</text>
 
           <g opacity="0.4">
-            <path d="M64 52h72M64 60h96M64 76h40"/>
-            <path d="M64 110h28v16H64zM98 110h28v16H98zM132 110h28v16H132zM64 132h28v16H64zM98 132h28v16H98zM132 132h28v16H132z"/>
-            <path d="M64 183h88M64 190h96M64 197h72M64 210h88"/>
-            <path d="M64 254h96M64 264h96M64 274h60"/>
+            <path d="M64 52h72M64 60h96M64 74h40"/>
+            <path d="M64 108h28v12H64zM98 108h28v12H98zM132 108h28v12H132zM64 124h28v12H64zM98 124h28v12H98zM132 124h28v12H132z"/>
+            <path d="M64 168h96M64 175h72M64 182h96M64 190h60"/>
+            <path d="M64 227h88M64 234h96M64 241h72M64 248h88"/>
+            <path d="M64 287h96"/>
           </g>
 
           <path d="M40 24v292"/>
-          <path d="M36 24h8M36 97h8M36 170h8M36 243h8M36 316h8"/>
+          <path d="M36 24h8M36 82h8M36 141h8M36 199h8M36 258h8M36 316h8"/>
           <text transform="translate(30 170) rotate(-90)" text-anchor="middle" class="fill-current stroke-none" font-size="7" letter-spacing="1">OVERALL 292</text>
 
           <circle cx="196" cy="40" r="9"/>
@@ -103,7 +125,7 @@
           <text x="222" y="43" class="fill-current stroke-none" font-size="7" letter-spacing="0.8">SECTION</text>
 
           <path d="M184 170h20"/>
-          <text x="208" y="173" class="fill-current stroke-none" font-size="7" letter-spacing="0.8">4 SHEETS</text>
+          <text x="208" y="173" class="fill-current stroke-none" font-size="7" letter-spacing="0.8">5 SHEETS</text>
 
           <path d="M56 292h128M56 304h128M56 316h128M96 292v24M140 292v24"/>
           <text x="60" y="301" class="fill-current stroke-none" font-size="6" letter-spacing="0.6">RMA</text>
@@ -117,22 +139,6 @@
       </figure>
     </div>
 
-    <div class="mt-14 grid gap-10 border-t border-graphite-800/25 pt-8 dark:border-vellum-100/20 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <div>
-        <h2 class="sheet-index">General notes</h2>
-        <div class="mt-4 max-w-[65ch] text-pretty text-lg leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_p]:mb-4 [&_p:last-child]:mb-0">{{ site.pageContent | sanitize | safe }}</div>
-      </div>
-      <div class="flex flex-col gap-4">
-        <div class="flex flex-wrap gap-x-6 gap-y-2 border border-graphite-800/25 p-3 text-[11px] uppercase tracking-[0.12em] dark:border-vellum-100/20">
-          {% if site.resume %}
-            <a href="{{ site.resume }}" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-stamp-500">Résumé ↗</a>
-          {% endif %}
-          {% if site.email_address %}
-            <a href="mailto:{{ site.email_address }}" class="underline underline-offset-4 hover:text-stamp-500">Email</a>
-          {% endif %}
-        </div>
-      </div>
-    </div>
   </div>
 </section>
 <!-- About Section -->
