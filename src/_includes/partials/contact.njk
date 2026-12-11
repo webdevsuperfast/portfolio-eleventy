@@ -11,7 +11,7 @@
     <p class="mt-6 max-w-[60ch] text-xl leading-relaxed md:text-2xl">Tell me what you're building and where you need help. I'll follow up with next steps.</p>
 
     <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <form method="POST" action="/api/contact" enctype="multipart/form-data" data-contact-email="{{ site.email_address }}" data-cf7-endpoint="{{ site.wp_site_url }}/wp-json/contact-form-7/v1/contact-forms/3/feedback" class="max-w-3xl">
+      <form method="POST" action="{{ site.wp_site_url }}/wp-json/contact-form-7/v1/contact-forms/3/feedback" enctype="multipart/form-data" data-contact-email="{{ site.email_address }}" data-cf7-endpoint="{{ site.wp_site_url }}/wp-json/contact-form-7/v1/contact-forms/3/feedback" class="max-w-3xl">
         <div class="grid gap-6 sm:grid-cols-2">
           <div>
             <label for="name" class="meta mb-2 block">01 / Name</label>

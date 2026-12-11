@@ -38,19 +38,6 @@ if (form && status && button) {
     button.textContent = 'Sending…'
 
     try {
-      const verify = await fetch(form.action, {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: new FormData(form),
-        signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined,
-      })
-      const verifyData = await verify.json().catch(() => ({}))
-
-      if (!verify.ok) {
-        showError(verifyData.error || 'Message could not be sent.')
-        return
-      }
-
       const endpoint = form.dataset.cf7Endpoint
       if (!endpoint) {
         showError('Message could not be sent.')
@@ -70,6 +57,10 @@ if (form && status && button) {
       )
       fields.append('fmessage', form.elements.namedItem('message')?.value ?? '')
       fields.append('_wpcf7_unit_tag', '1d3501d')
+      fields.append(
+        '_wpcf7_turnstile_response',
+        form.elements.namedItem('cf-turnstile-response')?.value ?? ''
+      )
 
       const response = await fetch(endpoint, {
         method: 'POST',
