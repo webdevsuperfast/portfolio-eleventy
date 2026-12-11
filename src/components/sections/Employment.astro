@@ -1,0 +1,60 @@
+---
+import SheetHead from '../SheetHead.astro'
+
+const { employment = [] } = Astro.props
+---
+<section id="employment" data-sheet="A-03" class="relative scroll-mt-16 overflow-x-clip py-16 sm:py-20 lg:scroll-mt-20">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <SheetHead index="A-03" title="Work History">
+      <span class="stamp stamp-blue">On record</span>
+    </SheetHead>
+
+    <div class="mt-4 flex flex-wrap items-baseline justify-between gap-3">
+      <p class="meta">{employment.length} appointments recorded / latest first</p>
+      <p class="meta">Scale 1:1 · Rev 03</p>
+    </div>
+
+    {employment.length ? (
+      <div class="relative mt-12" data-timeline>
+        <span aria-hidden="true" data-timeline-spine class="absolute inset-y-0 left-0 z-10 w-px bg-graphite-800/30 dark:bg-vellum-100/25 sm:left-32"></span>
+        <ol class="relative">
+          {employment.map((job, i) => (
+            <li
+              data-timeline-entry
+              style={`--stack-index: ${i}`}
+              class="timeline-sheet grid grid-cols-1 gap-y-4 py-8 pl-6 sm:grid-cols-[8rem_2rem_minmax(0,1fr)] sm:gap-y-0 sm:pl-0"
+            >
+              <span aria-hidden="true" class="absolute left-0 top-11 h-px w-4 bg-graphite-800/40 dark:bg-vellum-100/30 sm:left-32 sm:w-8"></span>
+              <span aria-hidden="true" class="meta absolute right-8 top-8 hidden lg:block">{i + 1}/{employment.length}</span>
+              <div class="sm:pr-2 sm:text-right">
+                <span class="block font-sans text-2xl font-semibold leading-none tabular-nums">{job.startYear}</span>
+                <span class="meta mt-2 block">
+                  {job.start}{job.end ? ` – ${job.end}` : ''}
+                </span>
+              </div>
+              <div class="min-w-0 sm:col-start-3">
+                <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h3 class="wrap-anywhere text-lg font-semibold uppercase tracking-[0.06em]">{job.position}</h3>
+                  {job.company && <span class="meta">{job.company}</span>}
+                </div>
+                {job.summary?.length > 0 && (
+                  <ul class="mt-4 max-w-[65ch] space-y-1.5 text-sm leading-relaxed text-graphite-600 dark:text-vellum-300">
+                    {job.summary.map((line) => (
+                      <li class="relative pl-4 before:absolute before:left-0 before:top-[0.62em] before:h-px before:w-2 before:bg-prussian-700/60 dark:before:bg-prussian-300/60">{line}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))}
+          <li aria-hidden="true" class="h-[24vh]"></li>
+        </ol>
+      </div>
+    ) : (
+      <p class="mt-12 border border-dashed border-graphite-800/30 py-10 text-center meta dark:border-vellum-100/25" role="status">
+        No appointments on record.
+      </p>
+    )}
+  </div>
+</section>
+<!-- Employment Section -->

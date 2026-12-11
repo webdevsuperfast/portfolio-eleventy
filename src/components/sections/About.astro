@@ -1,8 +1,25 @@
-<section
-  id="about"
-  data-sheet="A-00"
-  class="relative scroll-mt-16 pb-16 pt-24 sm:pb-20 sm:pt-28 lg:scroll-mt-20 xl:pt-32"
->
+---
+import { Image } from 'astro:assets'
+import { sanitize } from '../../lib/sanitize.js'
+
+const { site, portfolio } = Astro.props
+
+// The WP copy opens in the third person; drop the name and carry it in the first person.
+let aboutCopy = sanitize(site.pageContent)
+if (aboutCopy.includes('Rotsen Mark Acob is a WordPress developer and web designer.')) {
+  aboutCopy = aboutCopy
+    .replace('Rotsen Mark Acob is a WordPress developer and web designer.', 'I am a WordPress developer and web designer.')
+    .replace('He builds', 'I build')
+    .replace('His portfolio', 'My portfolio')
+    .replace('Tell him what you are building', 'Tell me what you are building')
+    .replace('integrates web APIs, and works on', 'integrate web APIs, and work on')
+    .replace('and responds within', 'and respond within')
+    .replace('he follows up', 'I follow up')
+}
+const firstProject = portfolio?.[0]
+const siteHost = (site.url || '').replace('https://', '')
+---
+<section id="about" data-sheet="A-00" class="relative scroll-mt-16 pb-16 pt-24 sm:pb-20 sm:pt-28 lg:scroll-mt-20 xl:pt-32">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-graphite-800/25 pb-3 dark:border-vellum-100/20">
       <span class="sheet-index">A-00 / Cover sheet</span>
@@ -12,7 +29,7 @@
     <div class="title-block mt-5 grid grid-cols-2 sm:grid-cols-4">
       <div class="tb-cell border-r border-b sm:border-b-0">
         <span class="tb-key">Project</span>
-        {{ site.url | replace('https://', '') }}
+        {siteHost}
       </div>
       <div class="tb-cell border-b sm:border-b-0 sm:border-r">
         <span class="tb-key">Set</span>
@@ -30,96 +47,67 @@
 
     <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-14">
       <div>
-        <p class="meta max-w-[52ch] text-pretty">{{ site.pageTitle }}</p>
-        <h1 class="sheet-title mt-4 [font-stretch:125%] text-balance">{{ site.job_title }}</h1>
-        {# The WP copy opens in the third person; drop the name and carry it in the first person. #}
-        {% set aboutCopy = site.pageContent | sanitize %}
-        {% if 'Rotsen Mark Acob is a WordPress developer and web designer.' in aboutCopy %}
-          {% set aboutCopy = aboutCopy
-            | replace('Rotsen Mark Acob is a WordPress developer and web designer.', 'I am a WordPress developer and web designer.')
-            | replace('He builds', 'I build')
-            | replace('His portfolio', 'My portfolio')
-            | replace('Tell him what you are building', 'Tell me what you are building')
-            | replace('integrates web APIs, and works on', 'integrate web APIs, and work on')
-            | replace('and responds within', 'and respond within')
-            | replace('he follows up', 'I follow up') %}
-        {% endif %}
-        <div class="mt-6 max-w-[65ch] text-pretty text-lg leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_p]:mb-4 [&_p:last-child]:mb-0">{{ aboutCopy | safe }}</div>
+        <p class="meta max-w-[52ch] text-pretty">{site.pageTitle}</p>
+        <h1 class="sheet-title mt-4 [font-stretch:125%] text-balance">{site.job_title}</h1>
+        <div class="mt-6 max-w-[65ch] text-pretty text-lg leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_p]:mb-4 [&_p:last-child]:mb-0">{aboutCopy}</div>
 
         <div class="mt-8 flex flex-col gap-3 border-t border-graphite-800/25 pt-5 dark:border-vellum-100/20 sm:flex-row sm:flex-wrap sm:items-stretch">
-          {% if portfolio.length %}
-            <a
-              href="#portfolio"
-              class="group flex min-w-0 items-center gap-4 border border-graphite-800/40 p-2 pr-4 transition-colors hover:bg-graphite-800/5 dark:border-vellum-100/25 dark:hover:bg-vellum-100/5 sm:max-w-sm"
-            >
-              {% if portfolio[0].thumbnail %}
-                <img
-                  width="56"
-                  height="56"
-                  src="{% portfolioImage portfolio[0].thumbnail %}"
+          {firstProject && (
+            <a href="#portfolio" class="group flex min-w-0 items-center gap-4 border border-graphite-800/40 p-2 pr-4 transition-colors hover:bg-graphite-800/5 dark:border-vellum-100/25 dark:hover:bg-vellum-100/5 sm:max-w-sm">
+              {firstProject.thumbnail && (
+                <Image
+                  src={firstProject.thumbnail}
+                  width={112}
+                  height={112}
+                  format="webp"
                   alt=""
                   loading="eager"
                   decoding="async"
                   class="size-14 shrink-0 object-cover grayscale transition-[filter] duration-500 group-hover:grayscale-0"
                 />
-              {% endif %}
+              )}
               <span class="min-w-0">
                 <span class="sheet-index block">A-01 / Selected work</span>
-                <span class="mt-1 block truncate text-sm font-semibold uppercase tracking-[0.08em]">{{ portfolio[0].title }}</span>
+                <span class="mt-1 block truncate text-sm font-semibold uppercase tracking-[0.08em]">{firstProject.title}</span>
               </span>
               <span class="meta ml-auto shrink-0" aria-hidden="true">View →</span>
             </a>
-          {% endif %}
+          )}
           <a href="#contact" id="open-contact" class="btn btn-solid">Request a Free Consultation</a>
         </div>
       </div>
 
       <figure class="justify-self-start lg:justify-self-end">
-        <svg
-          viewBox="0 0 260 340"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1"
-          class="h-auto w-[180px] text-graphite-800 dark:text-vellum-100 sm:w-[220px] lg:w-[260px]"
-          role="img"
-          aria-labelledby="elev-title elev-desc"
-        >
+        <svg viewBox="0 0 260 340" fill="none" stroke="currentColor" stroke-width="1" class="h-auto w-[180px] text-graphite-800 dark:text-vellum-100 sm:w-[220px] lg:w-[260px]" role="img" aria-labelledby="elev-title elev-desc">
           <title id="elev-title">Elevation of this page</title>
           <desc id="elev-desc">A measured drawing of the page as six stacked sheets: cover, selected work, projects, record of experience, field notes and submittal.</desc>
-
-          <rect x="56" y="24" width="128" height="292" class="draw" style="--draw-length: 840"/>
-          <path d="M56 73h128M56 121h128M56 170h128M56 219h128M56 267h128" stroke-dasharray="3 3" opacity="0.5"/>
-
+          <rect x="56" y="24" width="128" height="292" class="draw" style="--draw-length: 840" />
+          <path d="M56 73h128M56 121h128M56 170h128M56 219h128M56 267h128" stroke-dasharray="3 3" opacity="0.5" />
           <text x="64" y="45" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-00 COVER</text>
           <text x="64" y="94" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-01 WORK</text>
           <text x="64" y="142" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-02 PROJECTS</text>
           <text x="64" y="191" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-03 RECORD</text>
           <text x="64" y="240" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-04 NOTES</text>
           <text x="64" y="288" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-05 SUBMITTAL</text>
-
           <g opacity="0.4">
-            <path d="M64 52h72M64 60h96M64 70h40"/>
-            <path d="M64 94h28v12H64zM98 94h28v12H98zM132 94h28v12H132zM64 106h28v12H64zM98 106h28v12H98zM132 106h28v12H132z"/>
-            <path d="M64 132h96M64 139h72M64 146h96M64 154h60"/>
-            <path d="M64 184h32v16H64zM104 184h32v16H104zM144 184h24v16H144z"/>
-            <path d="M64 229h88M64 236h96M64 243h72M64 250h88"/>
-            <path d="M64 285h96"/>
+            <path d="M64 52h72M64 60h96M64 70h40" />
+            <path d="M64 94h28v12H64zM98 94h28v12H98zM132 94h28v12H132zM64 106h28v12H64zM98 106h28v12H98zM132 106h28v12H132z" />
+            <path d="M64 132h96M64 139h72M64 146h96M64 154h60" />
+            <path d="M64 184h32v16H64zM104 184h32v16H104zM144 184h24v16H144z" />
+            <path d="M64 229h88M64 236h96M64 243h72M64 250h88" />
+            <path d="M64 285h96" />
           </g>
-
-          <path d="M40 24v292"/>
-          <path d="M36 24h8M36 73h8M36 121h8M36 170h8M36 219h8M36 267h8M36 316h8"/>
+          <path d="M40 24v292" />
+          <path d="M36 24h8M36 73h8M36 121h8M36 170h8M36 219h8M36 267h8M36 316h8" />
           <text transform="translate(30 170) rotate(-90)" text-anchor="middle" class="fill-current stroke-none" font-size="7" letter-spacing="1">OVERALL 292</text>
-
-          <circle cx="196" cy="40" r="9"/>
-          <path d="M196 31v18"/>
+          <circle cx="196" cy="40" r="9" />
+          <path d="M196 31v18" />
           <text x="196" y="43" text-anchor="middle" class="fill-current stroke-none" font-size="7">A</text>
-          <path d="M205 40h14"/>
+          <path d="M205 40h14" />
           <text x="222" y="43" class="fill-current stroke-none" font-size="7" letter-spacing="0.8">SECTION</text>
-
-          <path d="M184 170h20"/>
+          <path d="M184 170h20" />
           <text x="208" y="173" class="fill-current stroke-none" font-size="7" letter-spacing="0.8">6 SHEETS</text>
-
-          <path d="M56 292h128M56 304h128M56 316h128M96 292v24M140 292v24"/>
+          <path d="M56 292h128M56 304h128M56 316h128M96 292v24M140 292v24" />
           <text x="60" y="301" class="fill-current stroke-none" font-size="6" letter-spacing="0.6">RMA</text>
           <text x="100" y="301" class="fill-current stroke-none" font-size="6" letter-spacing="0.6">A-00</text>
           <text x="144" y="301" class="fill-current stroke-none" font-size="6" letter-spacing="0.6">NTS</text>
@@ -130,7 +118,6 @@
         <figcaption class="meta mt-3">Elevation A-00 / NTS</figcaption>
       </figure>
     </div>
-
   </div>
 </section>
 <!-- About Section -->

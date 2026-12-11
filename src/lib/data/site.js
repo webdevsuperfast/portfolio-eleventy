@@ -1,4 +1,4 @@
-import config from '../../env.js'
+import config from '../env.js'
 
 const {
   GOOGLE_SITE_VERIFICATION,
@@ -10,7 +10,7 @@ const {
   WP_SITE_URL,
 } = config
 
-import { graphqlRequest } from '../../graphql-client.js'
+import { graphqlRequest } from '../graphql-client.js'
 
 async function requestInformation() {
   let siteInfo = []

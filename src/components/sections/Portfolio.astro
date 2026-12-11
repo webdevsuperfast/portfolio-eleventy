@@ -1,0 +1,138 @@
+---
+import { Image, getImage } from 'astro:assets'
+import SheetHead from '../SheetHead.astro'
+import { sanitize, truncate } from '../../lib/sanitize.js'
+
+const { portfolio = [], category = [] } = Astro.props
+
+const featuredSrcs = await Promise.all(
+  portfolio.map(async (item) => {
+    if (!item.featuredImage) return ''
+    try {
+      const optimized = await getImage({
+        src: item.featuredImage,
+        format: 'webp',
+        inferSize: true,
+      })
+      return optimized.src
+    } catch {
+      return item.featuredImage
+    }
+  })
+)
+---
+<section id="portfolio" data-sheet="A-01" class="relative scroll-mt-16 py-16 sm:py-20 lg:scroll-mt-20">
+  <div
+    class="container relative mx-auto px-4 sm:px-6 lg:px-8"
+    x-data="filterPortfolio"
+    @click.away="open = false"
+    @keydown.escape="closeFilters()"
+  >
+    <SheetHead index="A-01" title="Selected Work">
+      <button
+        x-ref="filterButton"
+        x-on:click="open = !open; if (open) $nextTick(() => $refs.filterPanel?.querySelector('a')?.focus())"
+        x-bind:aria-expanded="open"
+        aria-controls="portfolio-filters"
+        class="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] lg:hidden"
+      >
+        <span x-text="open ? 'Close index' : 'Filter index'">Filter index</span>
+        <span class="relative flex size-9 items-center justify-center border border-graphite-800/40 dark:border-vellum-100/40">
+          <span class="absolute h-px w-4 bg-current"></span>
+          <span class="absolute h-4 w-px bg-current transition-transform" x-bind:class="open ? 'rotate-90' : ''"></span>
+        </span>
+      </button>
+
+      <span class="meta hidden lg:ml-auto lg:inline">Index</span>
+      <div
+        id="portfolio-filters"
+        x-ref="filterPanel"
+        x-cloak
+        x-bind:class="open ? 'flex' : 'hidden lg:flex'"
+        class="z-20 w-full flex-col gap-1 border border-graphite-800/30 bg-vellum-100 p-3 uppercase dark:border-vellum-100/25 dark:bg-graphite-950 lg:w-auto lg:flex-row lg:flex-wrap lg:items-center lg:gap-2 lg:border-0 lg:bg-transparent lg:p-0 dark:lg:bg-transparent"
+      >
+        {category.map((item, i) => (
+          <a
+            @click.prevent="clicked($event)"
+            href={`#${item.filter}`}
+            x-bind:aria-current={`value === '${item.filter}' ? 'true' : 'false'`}
+            x-bind:class={`value === '${item.filter}' ? 'border-graphite-800 bg-graphite-800 text-vellum-100 dark:border-vellum-100 dark:bg-vellum-100 dark:text-graphite-900' : ''`}
+            class="tab flex items-baseline justify-between gap-4 px-3 py-2 text-left lg:justify-start"
+            data-filter={item.filter}
+            id={item.filter}
+          >
+            <span class="mono-note text-[10px] opacity-60">{i + 1}</span>
+            {item.name}
+          </a>
+        ))}
+      </div>
+    </SheetHead>
+
+    <div class="mt-4 flex flex-wrap items-baseline justify-between gap-3">
+      <p class="meta">{portfolio.length} plates issued / {category.length} categories</p>
+      <p class="meta">Scale 1:1 · Rev 03</p>
+    </div>
+
+    <div class="collections mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {portfolio.map((item, i) => {
+        const thumbnailAlt = (item.imageAlt || '').trim()
+        const proof = truncate(sanitize(item.content), 140)
+        const clientSuffix = item.clientName ? `, ${item.clientName}` : ''
+        const titleAttr = item.clientName ? `${item.title} - ${item.clientName}` : item.title
+        return (
+          <figure data-groups={item.dataGroups} class={`plate portfolio group min-w-0 ${item.category || ''}`}>
+            <a
+              data-gall
+              aria-label={`View full-size image of ${item.title}${clientSuffix}`}
+              title={titleAttr}
+              data-vbtype=""
+              href={featuredSrcs[i]}
+              class="portfolio-link absolute inset-0 z-10 block"
+            ></a>
+            <div class="flex items-center justify-between gap-3 border-b border-graphite-800/20 px-3 py-2 dark:border-vellum-100/15">
+              <span class="callout">{i + 1}</span>
+              <span class="meta truncate">{item.category}</span>
+            </div>
+            <div class="relative overflow-hidden border-b border-graphite-800/20 dark:border-vellum-100/15">
+              {item.thumbnail && (
+                <Image
+                  src={item.thumbnail}
+                  width={445}
+                  height={330}
+                  format="webp"
+                  loading="lazy"
+                  decoding="async"
+                  alt={thumbnailAlt || `Preview of the ${item.title} project${clientSuffix}`}
+                  class="mb-0 aspect-[445/330] h-auto w-full object-cover grayscale transition-[filter] duration-500 group-hover:grayscale-0"
+                />
+              )}
+            </div>
+            <figcaption class="px-3 py-4">
+              <h3 class="wrap-anywhere text-lg font-semibold leading-snug">{item.title}</h3>
+              {item.clientName && <p class="meta mt-1.5 wrap-anywhere">Client / {item.clientName}</p>}
+              {proof && (
+                <p class="mt-2 wrap-anywhere text-pretty text-sm leading-relaxed text-graphite-500 dark:text-vellum-300">{proof}</p>
+              )}
+              {item.clientWebsite && (
+                <a
+                  href={item.clientWebsite}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="relative z-20 mt-3 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] underline underline-offset-4 hover:text-stamp-500"
+                >Visit website <span aria-hidden="true">↗</span></a>
+              )}
+            </figcaption>
+          </figure>
+        )
+      })}
+      <p
+        id="portfolio-empty"
+        class={`${portfolio.length ? 'hidden' : ''} col-span-full border border-dashed border-graphite-800/30 py-10 text-center meta dark:border-vellum-100/25`}
+        role="status"
+      >
+        No projects match this filter. Choose another category or All.
+      </p>
+    </div>
+  </div>
+</section>
+<!-- Portfolio Section -->

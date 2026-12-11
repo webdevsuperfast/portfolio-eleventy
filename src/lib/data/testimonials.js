@@ -1,4 +1,4 @@
-import { graphqlPaginate } from '../../graphql-client.js'
+import { graphqlPaginate } from '../graphql-client.js'
 
 async function requestTestimonial() {
   let testimonials = []

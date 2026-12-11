@@ -1,0 +1,101 @@
+---
+import { Image } from 'astro:assets'
+import SheetHead from '../SheetHead.astro'
+import { sanitize, truncate } from '../../lib/sanitize.js'
+
+const { projects = [] } = Astro.props
+---
+<section
+  id="projects"
+  data-sheet="A-02"
+  class="relative scroll-mt-16 py-16 sm:py-20 lg:scroll-mt-20"
+  x-data="projectRail"
+  @resize.window="sync()"
+>
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <SheetHead index="A-02" title="Projects">
+      <span class="stamp stamp-blue">Shipped</span>
+    </SheetHead>
+
+    <div class="mt-4 flex flex-wrap items-baseline justify-between gap-3">
+      <p class="meta">{projects.length} builds filed / latest first</p>
+      <p class="meta">NTS · Rev 03</p>
+    </div>
+
+    {projects.length ? (
+      <>
+        <ol
+          x-ref="rail"
+          @scroll.passive="sync()"
+          tabindex="0"
+          aria-label="Projects, side work gallery"
+          class="rail relative mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto motion-safe:scroll-smooth focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-prussian-700 dark:focus-visible:outline-prussian-300"
+        >
+          {projects.map((project, i) => {
+            const note = truncate(sanitize(project.content), 150)
+            return (
+              <li class="w-[86%] shrink-0 snap-start sm:w-[52%] lg:w-[38%]">
+                <article class="group flex h-full flex-col">
+                  <div class="flex items-baseline justify-between gap-4 border-b border-graphite-800/25 pb-2 dark:border-vellum-100/20">
+                    <span class="callout">{i + 1}</span>
+                    <span class="meta truncate">{(project.types || []).join(' / ')}</span>
+                  </div>
+                  {project.image && (
+                    <div class="mt-3 aspect-[16/10] overflow-hidden border border-graphite-800/25 bg-vellum-50 dark:border-vellum-100/20 dark:bg-graphite-900">
+                      <Image
+                        src={project.image}
+                        inferSize
+                        widths={[445, 800, 1200]}
+                        sizes="(min-width: 1024px) 38vw, (min-width: 640px) 52vw, 86vw"
+                        format="webp"
+                        alt={project.imageAlt || `Screenshot of ${project.title}`}
+                        loading="lazy"
+                        decoding="async"
+                        class="size-full object-cover object-top grayscale transition-[filter] duration-500 group-hover:grayscale-0"
+                      />
+                    </div>
+                  )}
+                  <h3 class="wrap-anywhere mt-4 text-xl font-semibold uppercase tracking-[0.04em]">{project.title}</h3>
+                  {note && (
+                    <p class="mt-2 max-w-[46ch] text-pretty text-sm leading-relaxed text-graphite-500 dark:text-vellum-300">{note}</p>
+                  )}
+                </article>
+              </li>
+            )
+          })}
+        </ol>
+
+        <div class="mt-4 flex items-center gap-4">
+          <div class="h-px flex-1 bg-graphite-800/15 dark:bg-vellum-100/15" aria-hidden="true">
+            <div class="h-px origin-left bg-stamp-500 transition-transform duration-300" x-bind:style="'transform: scaleX(' + progress + ')'"></div>
+          </div>
+          <div class="flex gap-1">
+            <button
+              type="button"
+              @click="page(-1)"
+              x-bind:disabled="atStart"
+              aria-label="Previous project"
+              class="flex size-10 items-center justify-center border border-graphite-800/40 transition-colors hover:bg-graphite-800 hover:text-vellum-100 disabled:cursor-not-allowed disabled:opacity-35 dark:border-vellum-100/30 dark:hover:bg-vellum-100 dark:hover:text-graphite-900"
+            >
+              <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+            </button>
+            <button
+              type="button"
+              @click="page(1)"
+              x-bind:disabled="atEnd"
+              aria-label="Next project"
+              class="flex size-10 items-center justify-center border border-graphite-800/40 transition-colors hover:bg-graphite-800 hover:text-vellum-100 disabled:cursor-not-allowed disabled:opacity-35 dark:border-vellum-100/30 dark:hover:bg-vellum-100 dark:hover:text-graphite-900"
+            >
+              <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+            </button>
+          </div>
+        </div>
+      </>
+    ) : (
+      <p class="mt-12 border border-dashed border-graphite-800/30 py-10 text-center meta dark:border-vellum-100/25" role="status">
+        No projects on file.
+      </p>
+    )}
+  </div>
+</section>
+<!-- Projects Section -->

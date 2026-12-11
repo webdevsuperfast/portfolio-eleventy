@@ -1,0 +1,35 @@
+---
+import Layout from '../layouts/Layout.astro'
+import About from '../components/sections/About.astro'
+import Portfolio from '../components/sections/Portfolio.astro'
+import Projects from '../components/sections/Projects.astro'
+import Employment from '../components/sections/Employment.astro'
+import Testimonials from '../components/sections/Testimonials.astro'
+import Contact from '../components/sections/Contact.astro'
+import getSite from '../lib/data/site.js'
+import getPortfolio from '../lib/data/portfolio.js'
+import getCategories from '../lib/data/category.js'
+import getProjects from '../lib/data/projects.js'
+import getEmployment from '../lib/data/employment.js'
+import getTestimonials from '../lib/data/testimonials.js'
+import getSocial from '../lib/data/social.js'
+
+const [site, portfolio, category, projects, employment, testimonials, social] =
+  await Promise.all([
+    getSite(),
+    getPortfolio(),
+    getCategories(),
+    getProjects(),
+    getEmployment(),
+    getTestimonials(),
+    getSocial(),
+  ])
+---
+<Layout title="Rotsen Mark Acob | WordPress Developer & Web Designer" site={site} social={social}>
+  <About site={site} portfolio={portfolio} />
+  <Portfolio portfolio={portfolio} category={category} />
+  <Projects projects={projects} />
+  <Employment employment={employment} />
+  <Testimonials testimonials={testimonials} />
+  <Contact site={site} />
+</Layout>

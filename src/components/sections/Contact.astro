@@ -1,34 +1,40 @@
+---
+import SheetHead from '../SheetHead.astro'
+
+const { site } = Astro.props
+const cf7Endpoint = `${site.wp_site_url}/wp-json/contact-form-7/v1/contact-forms/3/feedback`
+---
 <section id="contact" data-sheet="A-05" class="relative scroll-mt-16 py-16 sm:py-20 lg:scroll-mt-20">
   <div class="container relative mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="sheet-head">
-      <div class="flex items-baseline gap-4">
-        <span class="sheet-index">A-05</span>
-        <h2 class="sheet-title">Submittal</h2>
-      </div>
+    <SheetHead index="A-05" title="Submittal">
       <p class="meta max-w-xs">Send this sheet to start a project conversation.</p>
-    </div>
+    </SheetHead>
 
     <p class="mt-6 max-w-[60ch] text-xl leading-relaxed md:text-2xl">Tell me what you're building and where you need help. I'll follow up with next steps.</p>
 
     <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <form method="POST" action="{{ site.wp_site_url }}/wp-json/contact-form-7/v1/contact-forms/3/feedback" enctype="multipart/form-data" data-contact-email="{{ site.email_address }}" data-cf7-endpoint="{{ site.wp_site_url }}/wp-json/contact-form-7/v1/contact-forms/3/feedback" class="max-w-3xl">
+      <form
+        method="POST"
+        action={cf7Endpoint}
+        enctype="multipart/form-data"
+        data-contact-email={site.email_address}
+        data-cf7-endpoint={cf7Endpoint}
+        class="max-w-3xl"
+      >
         <div class="grid gap-6 sm:grid-cols-2">
           <div>
             <label for="name" class="meta mb-2 block">01 / Name</label>
-            <input class="field" id="name" name="name" type="text" autocomplete="name" maxlength="100" required/>
+            <input class="field" id="name" name="name" type="text" autocomplete="name" maxlength="100" required />
           </div>
-
           <div>
             <label for="email" class="meta mb-2 block">02 / Email</label>
-            <input class="field" id="email" name="email" type="email" autocomplete="email" maxlength="254" required/>
+            <input class="field" id="email" name="email" type="email" autocomplete="email" maxlength="254" required />
           </div>
-
           <div>
             <label for="website" class="meta mb-2 block">03 / Website</label>
-            <input class="field" id="website" name="website" type="text" inputmode="url" autocomplete="url" maxlength="200" aria-describedby="website-hint" required/>
+            <input class="field" id="website" name="website" type="text" inputmode="url" autocomplete="url" maxlength="200" aria-describedby="website-hint" required />
             <p id="website-hint" class="mt-1.5 font-note text-xs text-graphite-500 dark:text-vellum-300">For example, example.com</p>
           </div>
-
           <div>
             <label for="services" class="meta mb-2 block">04 / Service</label>
             <select class="field" id="services" name="services" required>
@@ -48,7 +54,7 @@
           <textarea class="field" name="message" id="message" cols="30" rows="6" maxlength="2000" aria-describedby="message-hint" required></textarea>
         </div>
 
-        <div class="mt-6 cf-turnstile" data-sitekey="{{ site.turnstile_site_key }}"></div>
+        <div class="mt-6 cf-turnstile" data-sitekey={site.turnstile_site_key}></div>
 
         <p id="form-status" class="mt-4 wrap-anywhere text-sm text-stamp-500 dark:text-stamp-300" role="status"></p>
 
@@ -70,12 +76,12 @@
           <span class="tb-key">Response</span>
           Within 1-2 business days
         </div>
-        {% if site.email_address %}
+        {site.email_address && (
           <div class="tb-cell border-b">
             <span class="tb-key">Email</span>
-            <a href="mailto:{{ site.email_address }}" class="underline underline-offset-4 hover:text-stamp-500">{{ site.email_address }}</a>
+            <a href={`mailto:${site.email_address}`} class="underline underline-offset-4 hover:text-stamp-500">{site.email_address}</a>
           </div>
-        {% endif %}
+        )}
         <div class="tb-cell border-b">
           <span class="tb-key">Attachments</span>
           Links, briefs, existing site
@@ -86,7 +92,6 @@
         </div>
       </aside>
     </div>
-
   </div>
 </section>
 <!-- Contact Section -->

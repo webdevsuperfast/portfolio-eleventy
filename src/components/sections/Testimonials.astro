@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets'
+import SheetHead from '../SheetHead.astro'
+import { sanitize } from '../../lib/sanitize.js'
+
+const { testimonials } = Astro.props
+---
+<section id="testimonials" data-sheet="A-04" class="relative scroll-mt-16 py-16 sm:py-20 lg:scroll-mt-20">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <SheetHead index="A-04" title="Field Notes">
+      <span class="stamp stamp-blue">Reviewed</span>
+    </SheetHead>
+
+    {testimonials && (
+      <div class="mt-12 grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+        {testimonials.map((testimonial, i) => (
+          <figure class="flex min-w-0 flex-col">
+            <div class="flex items-start gap-4">
+              <span class="callout mt-1">{i + 1}</span>
+              <blockquote class="min-w-0 wrap-anywhere text-pretty text-lg leading-relaxed">{sanitize(testimonial.content)}</blockquote>
+            </div>
+            <figcaption class="mt-auto flex items-center gap-3 border-t border-dashed border-graphite-800/30 pt-3 dark:border-vellum-100/25">
+              {testimonial.image && (
+                <Image
+                  src={testimonial.image}
+                  width={100}
+                  height={100}
+                  format="webp"
+                  alt={testimonial.imageAlt || ''}
+                  loading="lazy"
+                  decoding="async"
+                  class="testimonial-image w-12 h-12 border border-graphite-800/30 object-cover dark:border-vellum-100/30"
+                />
+              )}
+              <div class="text-xs">
+                <h3 class="wrap-anywhere font-semibold uppercase tracking-[0.12em]">{testimonial.title}</h3>
+                {testimonial.location && (
+                  <p class="meta mt-0.5 wrap-anywhere">{testimonial.location}</p>
+                )}
+              </div>
+              <span class="mono-note ml-auto text-[10px] opacity-60">{i + 1}/{testimonials.length}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+
+    <div class="mt-16 flex flex-wrap items-center justify-between gap-6 border-t border-graphite-800/25 pt-6 dark:border-vellum-100/20">
+      <p class="meta max-w-xs">Remarks recorded from clients at handover.</p>
+      <a href="#contact" class="btn">Request a Free Consultation</a>
+    </div>
+  </div>
+</section>
+<!-- Testimonials Section -->

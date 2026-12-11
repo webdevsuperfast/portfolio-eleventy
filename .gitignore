@@ -13,3 +13,4 @@ node_modules
 agent/
 *-audit/
 .claude/
+.astro

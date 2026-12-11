@@ -1,6 +1,6 @@
-# Portfolio Eleventy
+# Portfolio Astro
 
-JAMStack implementation of my porfolio website using [11ty](https://www.11ty.dev/), [TailwindCSS](https://tailwindcss.com/) and [WordPress](https://wordpress.org/).
+JAMStack implementation of my porfolio website using [Astro](https://astro.build/), [TailwindCSS](https://tailwindcss.com/) and [WordPress](https://wordpress.org/).
 
 ## Credits
 

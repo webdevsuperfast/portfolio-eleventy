@@ -10,6 +10,15 @@ try {
 
   // Basic Store Example in Alpine.
   document.addEventListener('alpine:init', () => {
+    Alpine.data('siteHeader', () => ({
+      navOpen: false,
+      closeNav() {
+        if (!this.navOpen) return
+        this.navOpen = false
+        document.getElementById('menu-toggle')?.focus()
+      },
+    }))
+    Alpine.data('socialFooter', () => ({ open: false }))
     Alpine.store('nav', {
       isOpen: false,
       close() {
@@ -54,6 +63,11 @@ try {
     Alpine.data('filterPortfolio', () => ({
       value: 'all',
       open: false,
+      closeFilters() {
+        if (!this.open) return
+        this.open = false
+        this.$refs.filterButton?.focus()
+      },
       clicked(e) {
         const filter = e.currentTarget?.dataset?.filter
         if (!filter) {

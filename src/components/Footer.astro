@@ -1,17 +1,20 @@
+---
+const { social } = Astro.props
+---
 <footer class="fixed bottom-4 w-full transition-opacity duration-200 lg:bottom-8">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="relative" x-data="{ open: false }" @click.away="open = false" @keydown.escape.window="open = false">
+    <div class="relative" x-data="socialFooter" @click.away="open = false" @keydown.escape.window="open = false">
       <button
         id="floating-social-button"
         x-on:click="open = !open"
-        :aria-expanded="open"
+        x-bind:aria-expanded="open"
         aria-controls="distribution-list"
         class="absolute bottom-0 right-0 flex items-center gap-3 border border-graphite-800 bg-vellum-100 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-graphite-800 transition-colors hover:bg-graphite-800 hover:text-vellum-100 dark:border-vellum-100 dark:bg-graphite-950 dark:text-vellum-100 dark:hover:bg-vellum-100 dark:hover:text-graphite-900"
       >
         Socials
         <span class="relative flex size-4 items-center justify-center" aria-hidden="true">
           <span class="absolute h-px w-full bg-current"></span>
-          <span :class="open ? 'rotate-90' : ''" class="absolute h-full w-px bg-current transition-transform"></span>
+          <span x-bind:class="open ? 'rotate-90' : ''" class="absolute h-full w-px bg-current transition-transform"></span>
         </span>
       </button>
 
@@ -21,19 +24,17 @@
         x-cloak
         class="absolute bottom-full right-0 mb-px w-60 border border-graphite-800 bg-vellum-100 dark:border-vellum-100 dark:bg-graphite-950"
       >
-        {% if social %}
-          {% for item in social %}
-            <a
-              href="{{ item.url }}"
-              target="{{ item.target }}"
-              rel="noopener noreferrer"
-              class="flex items-baseline justify-between gap-4 border-b border-graphite-800/20 px-4 py-3 text-[11px] uppercase tracking-[0.14em] last:border-b-0 hover:bg-graphite-800/5 dark:border-vellum-100/15 dark:hover:bg-vellum-100/5"
-            >
-              {{ item.label }}
-              <span aria-hidden="true">↗</span>
-            </a>
-          {% endfor %}
-        {% endif %}
+        {social && social.map((item) => (
+          <a
+            href={item.url}
+            target={item.target}
+            rel="noopener noreferrer"
+            class="flex items-baseline justify-between gap-4 border-b border-graphite-800/20 px-4 py-3 text-[11px] uppercase tracking-[0.14em] last:border-b-0 hover:bg-graphite-800/5 dark:border-vellum-100/15 dark:hover:bg-vellum-100/5"
+          >
+            {item.label}
+            <span aria-hidden="true">↗</span>
+          </a>
+        ))}
       </div>
     </div>
   </div>

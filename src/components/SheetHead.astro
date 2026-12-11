@@ -1,0 +1,10 @@
+---
+const { index, title } = Astro.props
+---
+<div class="sheet-head">
+  <div class="flex items-baseline gap-4">
+    <span class="sheet-index">{index}</span>
+    <h2 class="sheet-title">{title}</h2>
+  </div>
+  <slot />
+</div>

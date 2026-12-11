@@ -9,7 +9,7 @@
 @plugin '@tailwindcss/typography';
 
 @source './*.css';
-@source '../**/*.{css,js}';
+@source '../**/*.{astro,js}';
 
 @custom-variant dark (&:is(.dark *));
 
