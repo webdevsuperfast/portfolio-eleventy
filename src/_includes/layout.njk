@@ -29,7 +29,7 @@
         #menu-toggle,
         button[aria-controls="portfolio-filters"],
         label[for="toggle-dark-mode"] { display: none !important; }
-        @media (max-width: 1023px) {
+        @media (max-width: 1279px) {
           #mobile-navigation { display: block !important; }
         }
       </style>
@@ -139,6 +139,8 @@
       {% block body %}
         {{ content | safe }}
       {% endblock %}
+
+      {% include 'partials/projects.njk' %}
 
       {% include 'partials/employment.njk' %}
 

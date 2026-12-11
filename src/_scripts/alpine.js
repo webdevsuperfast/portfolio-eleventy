@@ -70,6 +70,33 @@ try {
         }
       },
     }))
+    Alpine.data('projectRail', () => ({
+      progress: 0,
+      atStart: true,
+      atEnd: false,
+      init() {
+        this.$nextTick(() => this.sync())
+      },
+      sync() {
+        const rail = this.$refs.rail
+        if (!rail) return
+        const max = rail.scrollWidth - rail.clientWidth
+        this.progress = max > 0 ? rail.scrollLeft / max : 1
+        this.atStart = rail.scrollLeft <= 1
+        this.atEnd = max <= 0 || rail.scrollLeft >= max - 1
+      },
+      page(direction) {
+        const rail = this.$refs.rail
+        if (!rail) return
+        rail.scrollBy({
+          left: direction * rail.clientWidth * 0.9,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
+            .matches
+            ? 'auto'
+            : 'smooth',
+        })
+      },
+    }))
   })
 } catch (error) {
   console.error('An error occurred while initializing Alpine:', error)

@@ -1,4 +1,4 @@
-{% set sheetRefs = { about: 'A-00', portfolio: 'A-01', employment: 'A-02', testimonials: 'A-03', contact: 'A-04' } %}
+{% set sheetRefs = { about: 'A-00', portfolio: 'A-01', projects: 'A-02', employment: 'A-03', testimonials: 'A-04', contact: 'A-05' } %}
 <header
   class="fixed inset-x-0 top-0 z-50 border-b border-graphite-800/25 bg-vellum-100/95 text-graphite-800 dark:border-vellum-100/20 dark:bg-graphite-950/95 dark:text-vellum-100"
   x-data="{ navOpen: false }"
@@ -19,14 +19,14 @@
         </span>
       </a>
 
-      <nav aria-label="Sheet index" class="hidden flex-1 items-stretch lg:flex">
+      <nav aria-label="Sheet index" class="hidden flex-1 items-stretch xl:flex">
         {% for nav in navigation %}
           <a
             href="#{{ nav.route }}"
             @click="clicked($event)"
             :aria-current="value === '#{{ nav.route }}' ? 'true' : 'false'"
             :class="value === '#{{ nav.route }}' ? 'bg-graphite-800 text-vellum-100 dark:bg-vellum-100 dark:text-graphite-900' : ''"
-            class="flex items-center gap-2.5 border-r border-graphite-800/25 px-5 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-graphite-800/5 dark:border-vellum-100/20 dark:hover:bg-vellum-100/5"
+            class="flex items-center gap-2.5 border-r border-graphite-800/25 px-4 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-graphite-800/5 dark:border-vellum-100/20 dark:hover:bg-vellum-100/5"
           >
             <span class="mono-note text-[11px] opacity-70">{{ sheetRefs[nav.route] }}</span>
             {{ nav.name }}
@@ -58,7 +58,7 @@
           :aria-expanded="navOpen"
           :aria-label="navOpen ? 'Close menu' : 'Open menu'"
           aria-controls="mobile-navigation"
-          class="group flex items-center gap-3 border-l border-graphite-800/25 px-3 dark:border-vellum-100/20 sm:px-4 lg:hidden"
+          class="group flex items-center gap-3 border-l border-graphite-800/25 px-3 dark:border-vellum-100/20 sm:px-4 xl:hidden"
         >
           <span class="meta hidden sm:inline">Menu</span>
           <span class="relative flex size-11 items-center justify-center">
@@ -79,7 +79,7 @@
   <nav
     id="mobile-navigation"
     aria-label="Sheet index (mobile)"
-    class="border-t border-graphite-800/25 bg-vellum-100 dark:border-vellum-100/20 dark:bg-graphite-950 lg:hidden"
+    class="border-t border-graphite-800/25 bg-vellum-100 dark:border-vellum-100/20 dark:bg-graphite-950 xl:hidden"
     x-show="navOpen"
     x-cloak
     x-data="filterNav"

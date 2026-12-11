@@ -88,3 +88,11 @@
     top: calc(5.75rem + var(--stack-index, 0) * 0.375rem);
   }
 }
+
+.rail {
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}

@@ -16,7 +16,7 @@
       </div>
       <div class="tb-cell border-b sm:border-b-0 sm:border-r">
         <span class="tb-key">Set</span>
-        05 sheets
+        06 sheets
       </div>
       <div class="tb-cell border-r">
         <span class="tb-key">Issued</span>
@@ -46,7 +46,7 @@
         {% endif %}
         <div class="mt-6 max-w-[65ch] text-pretty text-lg leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_p]:mb-4 [&_p:last-child]:mb-0">{{ aboutCopy | safe }}</div>
 
-        <div class="mt-8 flex flex-col gap-3 border-t border-graphite-800/25 pt-5 dark:border-vellum-100/20 sm:flex-row sm:items-stretch">
+        <div class="mt-8 flex flex-col gap-3 border-t border-graphite-800/25 pt-5 dark:border-vellum-100/20 sm:flex-row sm:flex-wrap sm:items-stretch">
           {% if portfolio.length %}
             <a
               href="#portfolio"
@@ -72,16 +72,6 @@
           {% endif %}
           <a href="#contact" id="open-contact" class="btn btn-solid">Request a Free Consultation</a>
         </div>
-        {% if site.resume or site.email_address %}
-        <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[11px] uppercase tracking-[0.12em]">
-          {% if site.resume %}
-            <a href="{{ site.resume }}" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-stamp-500">Résumé ↗</a>
-          {% endif %}
-          {% if site.email_address %}
-            <a href="mailto:{{ site.email_address }}" class="underline underline-offset-4 hover:text-stamp-500">Email</a>
-          {% endif %}
-        </div>
-        {% endif %}
       </div>
 
       <figure class="justify-self-start lg:justify-self-end">
@@ -95,27 +85,29 @@
           aria-labelledby="elev-title elev-desc"
         >
           <title id="elev-title">Elevation of this page</title>
-          <desc id="elev-desc">A measured drawing of the page as five stacked sheets: cover, selected work, record of experience, field notes and submittal.</desc>
+          <desc id="elev-desc">A measured drawing of the page as six stacked sheets: cover, selected work, projects, record of experience, field notes and submittal.</desc>
 
           <rect x="56" y="24" width="128" height="292" class="draw" style="--draw-length: 840"/>
-          <path d="M56 82h128M56 141h128M56 199h128M56 258h128" stroke-dasharray="3 3" opacity="0.5"/>
+          <path d="M56 73h128M56 121h128M56 170h128M56 219h128M56 267h128" stroke-dasharray="3 3" opacity="0.5"/>
 
           <text x="64" y="45" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-00 COVER</text>
-          <text x="64" y="103" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-01 WORK</text>
-          <text x="64" y="162" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-02 RECORD</text>
-          <text x="64" y="220" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-03 NOTES</text>
-          <text x="64" y="279" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-04 SUBMITTAL</text>
+          <text x="64" y="94" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-01 WORK</text>
+          <text x="64" y="142" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-02 PROJECTS</text>
+          <text x="64" y="191" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-03 RECORD</text>
+          <text x="64" y="240" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-04 NOTES</text>
+          <text x="64" y="288" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-05 SUBMITTAL</text>
 
           <g opacity="0.4">
-            <path d="M64 52h72M64 60h96M64 74h40"/>
-            <path d="M64 108h28v12H64zM98 108h28v12H98zM132 108h28v12H132zM64 124h28v12H64zM98 124h28v12H98zM132 124h28v12H132z"/>
-            <path d="M64 168h96M64 175h72M64 182h96M64 190h60"/>
-            <path d="M64 227h88M64 234h96M64 241h72M64 248h88"/>
-            <path d="M64 287h96"/>
+            <path d="M64 52h72M64 60h96M64 70h40"/>
+            <path d="M64 94h28v12H64zM98 94h28v12H98zM132 94h28v12H132zM64 106h28v12H64zM98 106h28v12H98zM132 106h28v12H132z"/>
+            <path d="M64 132h96M64 139h72M64 146h96M64 154h60"/>
+            <path d="M64 184h32v16H64zM104 184h32v16H104zM144 184h24v16H144z"/>
+            <path d="M64 229h88M64 236h96M64 243h72M64 250h88"/>
+            <path d="M64 285h96"/>
           </g>
 
           <path d="M40 24v292"/>
-          <path d="M36 24h8M36 82h8M36 141h8M36 199h8M36 258h8M36 316h8"/>
+          <path d="M36 24h8M36 73h8M36 121h8M36 170h8M36 219h8M36 267h8M36 316h8"/>
           <text transform="translate(30 170) rotate(-90)" text-anchor="middle" class="fill-current stroke-none" font-size="7" letter-spacing="1">OVERALL 292</text>
 
           <circle cx="196" cy="40" r="9"/>
@@ -125,7 +117,7 @@
           <text x="222" y="43" class="fill-current stroke-none" font-size="7" letter-spacing="0.8">SECTION</text>
 
           <path d="M184 170h20"/>
-          <text x="208" y="173" class="fill-current stroke-none" font-size="7" letter-spacing="0.8">5 SHEETS</text>
+          <text x="208" y="173" class="fill-current stroke-none" font-size="7" letter-spacing="0.8">6 SHEETS</text>
 
           <path d="M56 292h128M56 304h128M56 316h128M96 292v24M140 292v24"/>
           <text x="60" y="301" class="fill-current stroke-none" font-size="6" letter-spacing="0.6">RMA</text>
