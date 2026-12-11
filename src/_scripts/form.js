@@ -79,7 +79,7 @@ if (form && status && button) {
       if (success) {
         form.classList.add('hidden')
         success.classList.remove('hidden')
-        success.focus()
+        success.focus({ preventScroll: true })
       } else {
         status.textContent =
           'Message sent. I will reply within 1-2 business days.'
