@@ -2,3 +2,6 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
+  # AI policy: allow search/citation use, decline model training reuse.
+  # Flip ai-train to yes in robots.txt-adjacent policy if that stance changes.
+  Content-Signal: ai-train=no, search=yes, ai-input=yes

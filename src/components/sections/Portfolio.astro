@@ -38,7 +38,7 @@ const featuredSrcs = await Promise.all(
     @click.away="open = false"
     @keydown.escape="closeFilters()"
   >
-    <SheetHead index="A-01" title="Selected Work">
+    <SheetHead index="A-01" title="Selected Work — Portfolio">
       <button
         x-ref="filterButton"
         x-on:click="open = !open; if (open) $nextTick(() => $refs.filterPanel?.querySelector('button')?.focus())"
@@ -93,7 +93,10 @@ const featuredSrcs = await Promise.all(
         const proof = truncate(sanitize(item.content), 140)
         const clientSuffix = item.clientName ? `, ${item.clientName}` : ''
         const titleAttr = item.clientName ? `${item.title} - ${item.clientName} (${item.category || 'Project'})` : item.title
-        const destination = item.clientWebsite || item.link || null
+        // Only a real client URL is a destination. WP post permalinks
+        // (cdn origin) redirect to the homepage — never use them here;
+        // without a client site the card opens the local lightbox image.
+        const destination = item.clientWebsite || null
         return (
           <figure data-groups={item.dataGroups} class={`plate portfolio group min-w-0 ${item.category || ''}`}>
             <a

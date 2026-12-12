@@ -1,0 +1,25 @@
+# Rotsen Mark Acob — WordPress Developer & Web Designer
+
+> Rotsen Mark Acob is a WordPress developer and web designer building responsive WordPress sites and WooCommerce stores, integrating web APIs, and providing WordPress troubleshooting and lead-generation support. Portfolio: https://www.rotsenacob.com/ · Contact: hello@rotsenacob.com
+
+## About
+- Site: https://www.rotsenacob.com/ (single-page portfolio: About, Selected Work, Projects, Work History, Field Notes/testimonials, Contact)
+- Current role: Web Developer at Currier Marketing (May 2024 – present, per the Work History section)
+- Résumé: https://standardresume.co/r/YRlivh8oXpoft8SgKK2y9
+- Profiles: https://github.com/webdevsuperfast · https://www.linkedin.com/in/acobrotsen · https://profiles.wordpress.org/frodobean
+
+## Services (from on-page copy)
+- WordPress websites
+- WooCommerce stores
+- Web API integration
+- WordPress troubleshooting
+- Lead generation / customer support systems
+
+## Selected proof
+- 24 client projects listed under Selected Work, each linking to the live client website where available
+- Side projects under Projects (e.g. RA Widgets Bundle, built on the SiteOrigin Widgets API)
+- WordPress.org plugin author (FrodoBean), e.g. RA Widgets Animate and Dynamic Contact Info Blocks
+
+## Contact
+- Consultation form: https://www.rotsenacob.com/#contact (free 30-minute consultation call; replies within 1–2 business days per on-page copy)
+- Email: hello@rotsenacob.com

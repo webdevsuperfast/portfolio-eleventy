@@ -3,6 +3,17 @@ Allow: /
 Disallow: /admin/
 Disallow: /cdn-cgi/
 
-Host: https://www.rotsenacob.com/
+# AI search and citation crawlers: explicitly welcome, same policy as above.
+# (Training use is governed separately by the Content-Signal header in _headers.)
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: PerplexityBot
+User-agent: cohere-ai
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /admin/
+Disallow: /cdn-cgi/
 
 Sitemap: https://www.rotsenacob.com/sitemap.xml

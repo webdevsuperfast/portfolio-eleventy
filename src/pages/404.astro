@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro'
+import getSite from '../lib/data/site.js'
+import getSocial from '../lib/data/social.js'
+
+const [site, social] = await Promise.all([getSite(), getSocial()])
+---
+<Layout title="Page not found | Rotsen Mark Acob" site={site} social={social}>
+  <section class="mx-auto max-w-3xl px-6 py-24 sm:py-32">
+    <p class="text-xs font-semibold uppercase tracking-[0.16em] opacity-70">Error 404</p>
+    <h1 class="mt-4 text-4xl font-bold sm:text-5xl">Page not found</h1>
+    <p class="mt-6 max-w-xl text-base leading-relaxed">
+      The page you were looking for does not exist or may have moved. Try one of these instead:
+    </p>
+    <ul class="mt-8 flex flex-wrap gap-4 text-sm font-semibold uppercase tracking-[0.12em]">
+      <li><a class="underline underline-offset-4" href="/">Home</a></li>
+      <li><a class="underline underline-offset-4" href="/#portfolio">Selected Work</a></li>
+      <li><a class="underline underline-offset-4" href="/#projects">Projects</a></li>
+      <li><a class="underline underline-offset-4" href="/#contact">Contact</a></li>
+    </ul>
+  </section>
+</Layout>

@@ -1,5 +1,5 @@
 ---
-const { social } = Astro.props
+const { social, site } = Astro.props
 ---
 <footer class="fixed bottom-4 z-50 w-full transition-opacity duration-200 lg:bottom-8">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -24,6 +24,15 @@ const { social } = Astro.props
         x-cloak
         class="absolute bottom-full right-0 mb-px w-60 border border-graphite-800 bg-vellum-100 dark:border-vellum-100 dark:bg-graphite-950"
       >
+        {site?.email_address && (
+          <a
+            href={`mailto:${site.email_address}`}
+            class="flex items-baseline justify-between gap-4 border-b border-graphite-800/20 px-4 py-3 text-[11px] uppercase tracking-[0.14em] hover:bg-graphite-800/5 dark:border-vellum-100/15 dark:hover:bg-vellum-100/5"
+          >
+            <span>Email <span class="normal-case">{site.email_address}</span></span>
+            <svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" /></svg>
+          </a>
+        )}
         {social && social.map((item) => (
           <a
             href={item.url}
