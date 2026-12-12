@@ -2,6 +2,13 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   # AI policy: allow search/citation use, decline model training reuse.
   # Flip ai-train to yes in robots.txt-adjacent policy if that stance changes.
   Content-Signal: ai-train=no, search=yes, ai-input=yes
+  # CSP (audit Fix 7, enforced): allowances cover Google Fonts, Turnstile,
+  # the CF7 endpoint on the WP origin, and Alpine's eval-based expressions.
+  # 'unsafe-inline'/'unsafe-eval' are required by the inline theme script
+  # and Alpine.
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://cdn.rotsenacob.com; connect-src 'self' https://cdn.rotsenacob.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; form-action 'self' https://cdn.rotsenacob.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self'
