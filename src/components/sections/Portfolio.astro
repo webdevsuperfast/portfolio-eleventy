@@ -38,7 +38,7 @@ const featuredSrcs = await Promise.all(
     @click.away="open = false"
     @keydown.escape="closeFilters()"
   >
-    <SheetHead index="A-01" title="Selected Work — Portfolio">
+    <SheetHead index="A-01" title="Selected Work">
       <button
         x-ref="filterButton"
         x-on:click="open = !open; if (open) $nextTick(() => $refs.filterPanel?.querySelector('button')?.focus())"

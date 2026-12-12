@@ -16,7 +16,7 @@ export default [
     route: 'employment',
   },
   {
-    name: 'Field Notes',
+    name: 'Testimonials',
     route: 'testimonials',
   },
   {
