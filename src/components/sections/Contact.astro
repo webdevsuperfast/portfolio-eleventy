@@ -10,10 +10,11 @@ const cf7Endpoint = `${site.wp_site_url}/wp-json/contact-form-7/v1/contact-forms
       <p class="meta max-w-xs">Send this sheet to start a project conversation.</p>
     </SheetHead>
 
-    <p class="mt-6 max-w-[60ch] text-xl leading-relaxed md:text-2xl">Tell me what you're building and where you need help. I'll follow up with next steps.</p>
+    <p class="mt-6 max-w-[60ch] text-xl leading-relaxed md:text-2xl">Tell me what you're building and where you need help. I'll follow up with next steps. The first step is a free 30-minute consultation call — I reply within 1–2 business days.</p>
 
     <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <form
+        novalidate
         method="POST"
         action={cf7Endpoint}
         enctype="multipart/form-data"
@@ -24,37 +25,56 @@ const cf7Endpoint = `${site.wp_site_url}/wp-json/contact-form-7/v1/contact-forms
         <div class="grid gap-6 sm:grid-cols-2">
           <div>
             <label for="name" class="meta mb-2 block">01 / Name</label>
-            <input class="field" id="name" name="name" type="text" autocomplete="name" maxlength="100" required />
+            <input class="field" id="name" name="name" type="text" autocomplete="name" maxlength="100" aria-describedby="name-error" required />
+            <p id="name-error" class="field-error hidden"></p>
           </div>
           <div>
             <label for="email" class="meta mb-2 block">02 / Email</label>
-            <input class="field" id="email" name="email" type="email" autocomplete="email" maxlength="254" required />
+            <input class="field" id="email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="email-error" required />
+            <p id="email-error" class="field-error hidden"></p>
           </div>
           <div>
-            <label for="website" class="meta mb-2 block">03 / Website</label>
-            <input class="field" id="website" name="website" type="text" inputmode="url" autocomplete="url" maxlength="200" aria-describedby="website-hint" required />
-            <p id="website-hint" class="mt-1.5 font-note text-xs text-graphite-500 dark:text-vellum-300">For example, example.com</p>
+            <label for="website" class="meta mb-2 block">03 / Website <span class="normal-case">(optional)</span></label>
+            <input class="field" id="website" name="website" type="text" inputmode="url" autocomplete="url" maxlength="200" aria-describedby="website-hint website-error" />
+            <p id="website-hint" class="mt-1.5 font-note text-xs text-graphite-500 dark:text-vellum-300">Leave blank if you don't have one yet — for example, example.com</p>
+            <p id="website-error" class="field-error hidden"></p>
           </div>
           <div>
             <label for="services" class="meta mb-2 block">04 / Service</label>
-            <select class="field" id="services" name="services" required>
+            <select class="field" id="services" name="services" aria-describedby="services-error" required>
               <option value="" disabled selected>Select a service</option>
-              <option value="WordPress Plugin">WordPress Plugin</option>
-              <option value="Web Design">Web Design</option>
-              <option value="PSD to WordPress">PSD to WordPress</option>
-              <option value="PSD to WooCommerce">PSD to WooCommerce</option>
-              <option value="PSD to VueJS">PSD to VueJS</option>
+              <option value="New WordPress website">New WordPress website</option>
+              <option value="WooCommerce store">WooCommerce store</option>
+              <option value="WordPress plugin or feature">WordPress plugin or feature</option>
+              <option value="Custom web app">Custom web app</option>
+              <option value="Fix or improve my existing site">Fix or improve my existing site</option>
+              <option value="Not sure yet">Not sure yet</option>
             </select>
+            <p id="services-error" class="field-error hidden"></p>
           </div>
         </div>
 
         <div class="mt-6">
           <label for="message" class="meta mb-2 block">05 / Project details</label>
           <p id="message-hint" class="mb-2 font-note text-xs text-graphite-500 dark:text-vellum-300">Scope, timeline, budget, and any links that help.</p>
-          <textarea class="field" name="message" id="message" cols="30" rows="6" maxlength="2000" aria-describedby="message-hint" required></textarea>
+          <textarea class="field" name="message" id="message" cols="30" rows="6" maxlength="2000" aria-describedby="message-hint message-count message-error" required></textarea>
+          <p id="message-count" class="mono-note mt-1.5 text-right">0 / 2000</p>
+          <p id="message-error" class="field-error hidden"></p>
         </div>
 
-        <div class="mt-6 cf-turnstile" data-sitekey={site.turnstile_site_key}></div>
+        {site.turnstile_site_key ? (
+          <div class="mt-6 cf-turnstile" data-sitekey={site.turnstile_site_key}></div>
+        ) : (
+          <p class="mt-6 font-note text-xs text-graphite-500 dark:text-vellum-300">
+            Online verification is unavailable right now.{site.email_address && (
+              <> You can email me directly at <a href={`mailto:${site.email_address}`} class="underline underline-offset-4">{site.email_address}</a>.</>
+            )}
+          </p>
+        )}
+
+        <p id="draft-note" class="mt-3 hidden font-note text-xs text-graphite-500 dark:text-vellum-300">
+          Draft restored — pick up where you left off. <button type="button" id="draft-clear" class="underline underline-offset-4">Discard draft</button>
+        </p>
 
         <p id="form-status" class="mt-4 wrap-anywhere text-sm text-stamp-500 dark:text-stamp-300" role="status"></p>
 
@@ -63,13 +83,14 @@ const cf7Endpoint = `${site.wp_site_url}/wp-json/contact-form-7/v1/contact-forms
 
       <div
         id="form-success"
-        class="hidden max-w-2xl border-2 border-stamp-500 p-8 text-stamp-500 lg:col-start-1 dark:border-stamp-300 dark:text-stamp-300"
+        class="hidden max-w-2xl border-2 border-graphite-800/40 p-8 lg:col-start-1 dark:border-vellum-100/30"
         role="status"
         tabindex="-1"
       >
         <span class="stamp">Received</span>
         <h3 class="mt-4 text-2xl font-semibold uppercase tracking-wide">Message sent</h3>
         <p class="mt-2 text-lg">Thanks. I'll reply within 1-2 business days.</p>
+        <button type="button" id="send-another" class="btn mt-6">Send another message</button>
       </div>
       <aside class="title-block self-start" aria-label="Submittal details">
         <div class="tb-cell border-b">

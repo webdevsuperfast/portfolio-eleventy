@@ -23,13 +23,28 @@ const [site, portfolio, category, projects, employment, testimonials, social] =
     getEmployment(),
     getTestimonials(),
     getSocial(),
-  ])
+    ])
+const hasPortfolio = portfolio.length > 0
+const hasProjects = projects.length > 0
+const hasEmployment = employment.length > 0
+// Presentation curation lives here so every consumer (hero copy count,
+// rendered figures) agrees: platform-attributed records never render.
+const visibleTestimonials = (testimonials ?? []).filter((t) => !/upwork/i.test(t.title || ''))
+const hasTestimonials = visibleTestimonials.length > 0
+const hiddenRoutes = [
+  ...(!hasPortfolio ? ['portfolio'] : []),
+  ...(!hasProjects ? ['projects'] : []),
+  ...(!hasEmployment ? ['employment'] : []),
+  ...(!hasTestimonials ? ['testimonials'] : []),
+]
+const sheetCount =
+  2 + [hasPortfolio, hasProjects, hasEmployment, hasTestimonials].filter(Boolean).length
 ---
-<Layout title="Rotsen Mark Acob | WordPress Developer & Web Designer" site={site} social={social}>
-  <About site={site} portfolio={portfolio} />
-  <Portfolio portfolio={portfolio} category={category} />
-  <Projects projects={projects} />
-  <Employment employment={employment} />
-  <Testimonials testimonials={testimonials} />
+<Layout title="Rotsen Mark Acob | WordPress Developer & Web Designer" site={site} social={social} hiddenRoutes={hiddenRoutes}>
+  <About site={site} portfolio={portfolio} sheetCount={sheetCount} testimonialCount={visibleTestimonials.length} />
+  {hasPortfolio && <Portfolio portfolio={portfolio} category={category} />}
+  {hasProjects && <Projects projects={projects} />}
+  {hasEmployment && <Employment employment={employment} />}
+  {hasTestimonials && <Testimonials testimonials={visibleTestimonials} />}
   <Contact site={site} />
 </Layout>

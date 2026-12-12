@@ -27,7 +27,7 @@ function applyFilter(filter) {
     Flip.from(state, {
       duration: 0.5,
       scale: true,
-      absolute: true,
+      absolute: window.innerWidth >= 1024,
       ease: 'power1.inOut',
       onEnter: (elements) =>
         gsap.fromTo(
@@ -56,23 +56,28 @@ window.addEventListener('portfolio:filter', (event) => {
 const timeline = document.querySelector('[data-timeline]')
 
 if (timeline && !reducedMotion.matches) {
-  const sheets = gsap.utils.toArray('[data-timeline-entry]', timeline)
+  const stackQuery = gsap.matchMedia()
+  stackQuery.add('(min-width: 1024px)', () => {
+    const sheets = gsap
+      .utils.toArray('[data-timeline-entry]', timeline)
+      .filter((sheet) => sheet.offsetHeight <= window.innerHeight * 0.8)
 
-  sheets.forEach((sheet, index) => {
-    const next = sheets[index + 1]
-    if (!next) return
+    sheets.forEach((sheet, index) => {
+      const next = sheets[index + 1]
+      if (!next) return
 
-    gsap.set(sheet, { transformOrigin: 'top left' })
+      gsap.set(sheet, { transformOrigin: 'top left' })
 
-    gsap.to(sheet, {
-      scale: Math.max(0.9, 1 - (sheets.length - index - 1) * 0.02),
-      ease: 'none',
-      scrollTrigger: {
-        trigger: next,
-        start: 'top 70%',
-        end: 'top 10%',
-        scrub: true,
-      },
+      gsap.to(sheet, {
+        scale: Math.max(0.9, 1 - (sheets.length - index - 1) * 0.02),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: next,
+          start: 'top 70%',
+          end: 'top 10%',
+          scrub: true,
+        },
+      })
     })
   })
 }

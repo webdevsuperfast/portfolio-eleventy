@@ -2,17 +2,32 @@
 import SheetHead from '../SheetHead.astro'
 
 const { employment = [] } = Astro.props
+
+// Ranges can overlap when freelance work ran alongside agency roles; say so
+// instead of letting "latest first" imply a clean sequence.
+const ranges = employment.map((job) => ({
+  start: Date.parse(job.start),
+  end: job.end ? Date.parse(job.end) : Infinity,
+}))
+const hasOverlap = ranges.some((range, i) =>
+  ranges.some((other, j) => i !== j && range.start < other.end && other.start < range.end)
+)
 ---
 <section id="employment" data-sheet="A-03" class="relative scroll-mt-16 overflow-x-clip py-16 sm:py-20 lg:scroll-mt-20">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <SheetHead index="A-03" title="Work History">
-      <span class="stamp stamp-blue">On record</span>
+      <span class="meta">On record</span>
     </SheetHead>
 
     <div class="mt-4 flex flex-wrap items-baseline justify-between gap-3">
-      <p class="meta">{employment.length} appointments recorded / latest first</p>
-      <p class="meta">Scale 1:1 · Rev 03</p>
+      <p class="meta">{employment.length} appointments recorded / by start date</p>
     </div>
+    {hasOverlap && (
+      <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-graphite-500 dark:text-vellum-300">
+        Ranges overlap where freelance work ran alongside agency roles — the freelance
+        years are concurrent contracts, not a gap between jobs.
+      </p>
+    )}
 
     {employment.length ? (
       <div class="relative mt-12" data-timeline>
@@ -47,7 +62,6 @@ const { employment = [] } = Astro.props
               </div>
             </li>
           ))}
-          <li aria-hidden="true" class="h-[24vh]"></li>
         </ol>
       </div>
     ) : (

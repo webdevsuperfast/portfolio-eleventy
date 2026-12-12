@@ -5,6 +5,16 @@ import { sanitize, truncate } from '../../lib/sanitize.js'
 
 const { portfolio = [], category = [] } = Astro.props
 
+// Honest filter sizes: a near-full category (WordPress 23/24) reads as a
+// fact, not a broken control, when its count sits on the tab.
+const filterCounts = { all: portfolio.length }
+for (const item of portfolio) {
+  for (const group of (item.dataGroups || '').split(',')) {
+    const key = group.trim()
+    if (key) filterCounts[key] = (filterCounts[key] || 0) + 1
+  }
+}
+
 const featuredSrcs = await Promise.all(
   portfolio.map(async (item) => {
     if (!item.featuredImage) return ''
@@ -31,19 +41,19 @@ const featuredSrcs = await Promise.all(
     <SheetHead index="A-01" title="Selected Work">
       <button
         x-ref="filterButton"
-        x-on:click="open = !open; if (open) $nextTick(() => $refs.filterPanel?.querySelector('a')?.focus())"
+        x-on:click="open = !open; if (open) $nextTick(() => $refs.filterPanel?.querySelector('button')?.focus())"
         x-bind:aria-expanded="open"
         aria-controls="portfolio-filters"
-        class="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] lg:hidden"
+        class="flex min-h-11 items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] lg:hidden"
       >
-        <span x-text="open ? 'Close index' : 'Filter index'">Filter index</span>
+        <span x-text="open ? 'Close filters' : (value === 'all' ? 'Filter index' : 'Filter: ' + label)">Filter index</span>
         <span class="relative flex size-9 items-center justify-center border border-graphite-800/40 dark:border-vellum-100/40">
           <span class="absolute h-px w-4 bg-current"></span>
           <span class="absolute h-4 w-px bg-current transition-transform" x-bind:class="open ? 'rotate-90' : ''"></span>
         </span>
       </button>
 
-      <span class="meta hidden lg:ml-auto lg:inline">Index</span>
+      <span class="meta hidden lg:ml-auto lg:inline">Filter by category</span>
       <div
         id="portfolio-filters"
         x-ref="filterPanel"
@@ -52,25 +62,29 @@ const featuredSrcs = await Promise.all(
         class="z-20 w-full flex-col gap-1 border border-graphite-800/30 bg-vellum-100 p-3 uppercase dark:border-vellum-100/25 dark:bg-graphite-950 lg:w-auto lg:flex-row lg:flex-wrap lg:items-center lg:gap-2 lg:border-0 lg:bg-transparent lg:p-0 dark:lg:bg-transparent"
       >
         {category.map((item, i) => (
-          <a
-            @click.prevent="clicked($event)"
-            href={`#${item.filter}`}
-            x-bind:aria-current={`value === '${item.filter}' ? 'true' : 'false'`}
+          <button
+            type="button"
+            @click="clicked($event)"
+            x-bind:aria-pressed={`value === '${item.filter}' ? 'true' : 'false'`}
             x-bind:class={`value === '${item.filter}' ? 'border-graphite-800 bg-graphite-800 text-vellum-100 dark:border-vellum-100 dark:bg-vellum-100 dark:text-graphite-900' : ''`}
-            class="tab flex items-baseline justify-between gap-4 px-3 py-2 text-left lg:justify-start"
+            class="tab flex cursor-pointer items-baseline justify-between gap-4 px-3 py-2 text-left lg:justify-start"
             data-filter={item.filter}
-            id={item.filter}
+            data-label={item.name}
           >
-            <span class="mono-note text-[10px] opacity-60">{i + 1}</span>
+            <span class="mono-note">{i + 1}</span>
             {item.name}
-          </a>
+            <span class="mono-note">· {filterCounts[item.filter] ?? 0}</span>
+          </button>
         ))}
       </div>
     </SheetHead>
 
     <div class="mt-4 flex flex-wrap items-baseline justify-between gap-3">
-      <p class="meta">{portfolio.length} plates issued / {category.length} categories</p>
-      <p class="meta">Scale 1:1 · Rev 03</p>
+      <p class="meta">
+        Client commissions —{' '}
+        <span aria-live="polite" x-text="'Showing ' + shown + ' of ' + total + ' projects'">Showing {portfolio.length} of {portfolio.length} projects</span>
+        {' '}/ {category.filter((c) => c.filter !== 'all').length} categories
+      </p>
     </div>
 
     <div class="collections mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -78,16 +92,19 @@ const featuredSrcs = await Promise.all(
         const thumbnailAlt = (item.imageAlt || '').trim()
         const proof = truncate(sanitize(item.content), 140)
         const clientSuffix = item.clientName ? `, ${item.clientName}` : ''
-        const titleAttr = item.clientName ? `${item.title} - ${item.clientName}` : item.title
+        const titleAttr = item.clientName ? `${item.title} - ${item.clientName} (${item.category || 'Project'})` : item.title
+        const destination = item.clientWebsite || item.link || null
         return (
           <figure data-groups={item.dataGroups} class={`plate portfolio group min-w-0 ${item.category || ''}`}>
             <a
               data-gall
-              aria-label={`View full-size image of ${item.title}${clientSuffix}`}
+              aria-label={destination ? `Visit ${item.title}${clientSuffix}` : `View full-size image of ${item.title}${clientSuffix}`}
               title={titleAttr}
               data-vbtype=""
-              href={featuredSrcs[i]}
-              class="portfolio-link absolute inset-0 z-10 block"
+              href={destination || featuredSrcs[i]}
+              target={item.clientWebsite ? '_blank' : undefined}
+              rel={item.clientWebsite ? 'noopener noreferrer' : undefined}
+              class={`${destination ? '' : 'portfolio-link '}absolute inset-0 z-10 block`}
             ></a>
             <div class="flex items-center justify-between gap-3 border-b border-graphite-800/20 px-3 py-2 dark:border-vellum-100/15">
               <span class="callout">{i + 1}</span>
@@ -103,7 +120,7 @@ const featuredSrcs = await Promise.all(
                   loading="lazy"
                   decoding="async"
                   alt={thumbnailAlt || `Preview of the ${item.title} project${clientSuffix}`}
-                  class="mb-0 aspect-[445/330] h-auto w-full object-cover grayscale transition-[filter] duration-500 group-hover:grayscale-0"
+                  class="mb-0 aspect-[445/330] h-auto w-full object-cover saturate-[0.8] transition-[filter] duration-500 group-focus-within:grayscale-0 [@media(hover:hover)]:grayscale [@media(hover:hover)]:group-hover:grayscale-0"
                 />
               )}
             </div>
@@ -118,8 +135,18 @@ const featuredSrcs = await Promise.all(
                   href={item.clientWebsite}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="relative z-20 mt-3 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] underline underline-offset-4 hover:text-stamp-500"
-                >Visit website <span aria-hidden="true">↗</span></a>
+                  class="relative z-20 -mx-2 mt-3 inline-flex min-h-11 items-center gap-2 px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] underline underline-offset-4 hover:text-stamp-500"
+                >Visit website <svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" /></svg></a>
+              )}
+              {destination && (
+                <a
+                  data-gall
+                  data-vbtype=""
+                  href={featuredSrcs[i]}
+                  aria-label={`View full-size image of ${item.title}${clientSuffix}`}
+                  title={titleAttr}
+                  class="portfolio-link relative z-20 -mx-2 inline-flex min-h-11 items-center gap-2 px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] underline underline-offset-4 hover:text-stamp-500"
+                >Enlarge <span aria-hidden="true">+</span></a>
               )}
             </figcaption>
           </figure>

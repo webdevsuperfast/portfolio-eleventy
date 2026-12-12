@@ -39,10 +39,10 @@ try {
         })
       },
       clicked: function (e) {
-        if (e.target && e.target.hash) {
-          this.value = e.target.hash
+        if (e.currentTarget?.hash) {
+          this.value = e.currentTarget.hash
           window.dispatchEvent(
-            new CustomEvent('sheet:change', { detail: { hash: e.target.hash } })
+            new CustomEvent('sheet:change', { detail: { hash: e.currentTarget.hash } })
           )
         } else {
           console.error('Invalid target for navigation.')
@@ -54,7 +54,10 @@ try {
           localStorage.theme = isDark ? 'dark' : 'light'
         } catch (error) {}
         const toggle = document.getElementById('toggle-dark-mode')
-        if (toggle) toggle.checked = isDark
+        if (toggle) {
+          toggle.checked = isDark
+          toggle.setAttribute('aria-checked', String(isDark))
+        }
         document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
           meta.setAttribute('content', isDark ? '#141413' : '#f4f0e6')
         })
@@ -62,7 +65,14 @@ try {
     }))
     Alpine.data('filterPortfolio', () => ({
       value: 'all',
+      label: 'All projects',
+      shown: 0,
+      total: 0,
       open: false,
+      init() {
+        this.total = document.querySelectorAll('#portfolio .plate').length
+        this.shown = this.total
+      },
       closeFilters() {
         if (!this.open) return
         this.open = false
@@ -75,6 +85,15 @@ try {
           return
         }
         this.value = filter
+        this.label = e.currentTarget?.dataset?.label || filter
+        const plates = Array.from(document.querySelectorAll('#portfolio .plate'))
+        this.total = plates.length
+        this.shown =
+          filter === 'all'
+            ? plates.length
+            : plates.filter((plate) =>
+                (plate.dataset.groups || '').split(',').filter(Boolean).includes(filter)
+              ).length
         window.dispatchEvent(
           new CustomEvent('portfolio:filter', { detail: { filter } })
         )
@@ -88,6 +107,7 @@ try {
       progress: 0,
       atStart: true,
       atEnd: false,
+      counter: '',
       init() {
         this.$nextTick(() => this.sync())
       },
@@ -98,12 +118,20 @@ try {
         this.progress = max > 0 ? rail.scrollLeft / max : 1
         this.atStart = rail.scrollLeft <= 1
         this.atEnd = max <= 0 || rail.scrollLeft >= max - 1
+        const count = rail.children.length
+        const first = rail.children[0]
+        const step = first ? first.offsetWidth + 24 : 0
+        const current =
+          count && step > 0
+            ? Math.min(count, Math.max(1, Math.round(rail.scrollLeft / step) + 1))
+            : 1
+        this.counter = count ? current + ' / ' + count : ''
       },
       page(direction) {
         const rail = this.$refs.rail
-        if (!rail) return
+        if (!rail || !rail.children[0]) return
         rail.scrollBy({
-          left: direction * rail.clientWidth * 0.9,
+          left: direction * (rail.children[0].offsetWidth + 24),
           behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
             .matches
             ? 'auto'

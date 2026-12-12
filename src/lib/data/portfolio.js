@@ -29,6 +29,7 @@ async function requestPortfolio() {
           }
           id
           content
+          link
           title
           slug
           databaseId
@@ -67,6 +68,7 @@ async function requestPortfolio() {
         title: item.title,
         slug: item.slug,
         content: item.content,
+        link: item.link || null,
         thumbnail: thumbnail,
         featuredImage:
           item.featuredImage &&

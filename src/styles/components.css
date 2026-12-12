@@ -29,11 +29,11 @@
 }
 
 .stamp {
-  @apply inline-flex -rotate-2 items-center gap-2 border-2 border-stamp-500 px-2.5 py-1 font-sans text-[10px] font-bold uppercase tracking-[0.18em] text-stamp-500;
+  @apply inline-flex -rotate-2 items-center gap-2 border-2 border-stamp-500 px-2.5 py-1 font-sans text-[11px] font-bold uppercase tracking-[0.18em] text-stamp-500;
 }
 
-.stamp-blue {
-  @apply border-prussian-700 text-prussian-700 dark:border-prussian-300 dark:text-prussian-300;
+.stamp-graphite {
+  @apply border-graphite-600 text-graphite-600 dark:border-vellum-300 dark:text-vellum-300;
 }
 
 .callout {
@@ -45,15 +45,35 @@
 }
 
 .mono-note {
-  @apply font-mono tabular-nums;
+  @apply font-mono text-[11px] tabular-nums text-graphite-600 dark:text-vellum-200;
+}
+
+/* Active nav cells invert (graphite on vellum / vellum on graphite), so the
+   sheet code must invert with them or it drops below contrast. */
+[aria-current='true'] .mono-note,
+[aria-pressed='true'] .mono-note {
+  color: var(--color-vellum-100);
+}
+
+.dark [aria-current='true'] .mono-note,
+.dark [aria-pressed='true'] .mono-note {
+  color: var(--color-graphite-900);
 }
 
 .field {
-  @apply block w-full border border-graphite-800/35 bg-transparent px-3 py-2.5 font-note text-base text-graphite-800 transition-colors placeholder:text-graphite-500 focus:border-stamp-500 focus:outline-none dark:border-vellum-100/30 dark:text-vellum-100 dark:placeholder:text-vellum-300 dark:focus:border-trace-300;
+  @apply block w-full border border-graphite-800/35 bg-transparent px-3 py-2.5 font-note text-base text-graphite-800 transition-colors placeholder:text-graphite-500 focus:border-stamp-500 dark:border-vellum-100/30 dark:text-vellum-100 dark:placeholder:text-vellum-300 dark:focus:border-trace-300;
+}
+
+.field-error {
+  @apply mt-1.5 text-sm text-stamp-500 dark:text-stamp-300;
+}
+
+.field[aria-invalid='true'] {
+  @apply border-stamp-500 dark:border-stamp-300;
 }
 
 .btn {
-  @apply inline-flex items-center justify-center gap-3 border border-graphite-800 px-6 py-3 font-sans text-xs font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-graphite-800 hover:text-vellum-100 disabled:cursor-wait disabled:opacity-60 dark:border-vellum-100 dark:hover:bg-vellum-100 dark:hover:text-graphite-900;
+  @apply inline-flex min-h-11 items-center justify-center gap-3 border border-graphite-800 px-6 py-3 font-sans text-xs font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-graphite-800 hover:text-vellum-100 disabled:cursor-wait disabled:opacity-60 dark:border-vellum-100 dark:hover:bg-vellum-100 dark:hover:text-graphite-900;
 }
 
 .btn-solid {
@@ -61,11 +81,17 @@
 }
 
 .tab {
-  @apply border border-transparent px-2 py-1 font-note text-[11px] uppercase tracking-[0.14em] transition-colors hover:border-graphite-800/40 dark:hover:border-vellum-100/40;
+  @apply min-h-11 border border-transparent px-2 py-1 font-note text-[11px] uppercase tracking-[0.14em] transition-colors hover:border-graphite-800/40 dark:hover:border-vellum-100/40;
 }
 
 .vbox-overlay {
   @apply bg-graphite-950/95;
+}
+
+/* Once the image is in the content box, the preloader must not overlay it. */
+.vbox-content:has(.vbox-img) .vbox-preloader,
+.vbox-content:has(.vbox-img) .sk-center {
+  display: none;
 }
 
 .vbox-close {
@@ -76,15 +102,9 @@
   @apply relative border border-graphite-800/20 bg-vellum-50 dark:border-vellum-100/15 dark:bg-graphite-900;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .timeline-sheet {
-    position: sticky;
-    top: calc(4.75rem + var(--stack-index, 0) * 0.375rem);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
   .timeline-sheet {
+    position: sticky;
     top: calc(5.75rem + var(--stack-index, 0) * 0.375rem);
   }
 }

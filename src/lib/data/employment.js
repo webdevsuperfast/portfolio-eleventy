@@ -43,7 +43,7 @@ async function requestEmployment() {
     console.error(error)
   }
 
-  return experiences
+  const result = experiences
     .map((item) => {
       const details = item.experienceDetails ?? {}
       const start = details.experienceDate?.start ?? ''
@@ -68,6 +68,14 @@ async function requestEmployment() {
         parseMonthYear(b.start) - parseMonthYear(a.start) ||
         parseMonthYear(b.end) - parseMonthYear(a.end)
     )
+
+  if (!result.length) {
+    console.warn(
+      'employment: no experiences returned — the Employment sheet and its nav item will be hidden.'
+    )
+  }
+
+  return result
 }
 
 export default requestEmployment

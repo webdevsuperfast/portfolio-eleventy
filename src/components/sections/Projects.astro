@@ -14,12 +14,11 @@ const { projects = [] } = Astro.props
 >
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <SheetHead index="A-02" title="Projects">
-      <span class="stamp stamp-blue">Shipped</span>
+      <span class="meta">Shipped</span>
     </SheetHead>
 
     <div class="mt-4 flex flex-wrap items-baseline justify-between gap-3">
-      <p class="meta">{projects.length} builds filed / latest first</p>
-      <p class="meta">NTS · Rev 03</p>
+      <p class="meta">Side builds &amp; experiments — {projects.length} filed, latest first</p>
     </div>
 
     {projects.length ? (
@@ -29,10 +28,10 @@ const { projects = [] } = Astro.props
           @scroll.passive="sync()"
           tabindex="0"
           aria-label="Projects, side work gallery"
-          class="rail relative mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto motion-safe:scroll-smooth focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-prussian-700 dark:focus-visible:outline-prussian-300"
+          class="rail relative mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto [mask-image:linear-gradient(to_right,black_94%,transparent_99%)] motion-safe:scroll-smooth focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-prussian-700 dark:focus-visible:outline-prussian-300"
         >
           {projects.map((project, i) => {
-            const note = truncate(sanitize(project.content), 150)
+            const note = truncate(sanitize(project.content), 400)
             return (
               <li class="w-[86%] shrink-0 snap-start sm:w-[52%] lg:w-[38%]">
                 <article class="group flex h-full flex-col">
@@ -51,7 +50,7 @@ const { projects = [] } = Astro.props
                         alt={project.imageAlt || `Screenshot of ${project.title}`}
                         loading="lazy"
                         decoding="async"
-                        class="size-full object-cover object-top grayscale transition-[filter] duration-500 group-hover:grayscale-0"
+                        class="size-full object-cover object-top transition-[filter] duration-500 group-focus-within:grayscale-0 [@media(hover:hover)]:grayscale [@media(hover:hover)]:group-hover:grayscale-0"
                       />
                     </div>
                   )}
@@ -59,6 +58,14 @@ const { projects = [] } = Astro.props
                   {note && (
                     <p class="mt-2 max-w-[46ch] text-pretty text-sm leading-relaxed text-graphite-500 dark:text-vellum-300">{note}</p>
                   )}
+                  {project.url && (
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="-mx-2 mt-3 inline-flex min-h-11 items-center gap-2 px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] underline underline-offset-4 hover:text-stamp-500"
+                    >Visit website <svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" /></svg></a>
+                  )}    
                 </article>
               </li>
             )
@@ -69,13 +76,14 @@ const { projects = [] } = Astro.props
           <div class="h-px flex-1 bg-graphite-800/15 dark:bg-vellum-100/15" aria-hidden="true">
             <div class="h-px origin-left bg-stamp-500 transition-transform duration-300" x-bind:style="'transform: scaleX(' + progress + ')'"></div>
           </div>
+          <span class="mono-note shrink-0" aria-live="polite" x-text="counter"></span>
           <div class="flex gap-1">
             <button
               type="button"
               @click="page(-1)"
               x-bind:disabled="atStart"
               aria-label="Previous project"
-              class="flex size-10 items-center justify-center border border-graphite-800/40 transition-colors hover:bg-graphite-800 hover:text-vellum-100 disabled:cursor-not-allowed disabled:opacity-35 dark:border-vellum-100/30 dark:hover:bg-vellum-100 dark:hover:text-graphite-900"
+              class="flex size-11 items-center justify-center border border-graphite-800/40 transition-colors hover:bg-graphite-800 hover:text-vellum-100 disabled:cursor-not-allowed disabled:opacity-35 dark:border-vellum-100/30 dark:hover:bg-vellum-100 dark:hover:text-graphite-900"
             >
               <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
             </button>
@@ -84,7 +92,7 @@ const { projects = [] } = Astro.props
               @click="page(1)"
               x-bind:disabled="atEnd"
               aria-label="Next project"
-              class="flex size-10 items-center justify-center border border-graphite-800/40 transition-colors hover:bg-graphite-800 hover:text-vellum-100 disabled:cursor-not-allowed disabled:opacity-35 dark:border-vellum-100/30 dark:hover:bg-vellum-100 dark:hover:text-graphite-900"
+              class="flex size-11 items-center justify-center border border-graphite-800/40 transition-colors hover:bg-graphite-800 hover:text-vellum-100 disabled:cursor-not-allowed disabled:opacity-35 dark:border-vellum-100/30 dark:hover:bg-vellum-100 dark:hover:text-graphite-900"
             >
               <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
             </button>

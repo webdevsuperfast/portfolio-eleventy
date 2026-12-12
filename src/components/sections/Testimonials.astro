@@ -3,17 +3,22 @@ import { Image } from 'astro:assets'
 import SheetHead from '../SheetHead.astro'
 import { sanitize } from '../../lib/sanitize.js'
 
-const { testimonials } = Astro.props
+const { testimonials = [] } = Astro.props
+// Platform-attributed records are filtered in src/pages/index.astro so the
+// hero copy count and the rendered figures share one source of truth.
+const curated = [...testimonials].sort(
+  (a, b) => sanitize(b.content).trim().length - sanitize(a.content).trim().length
+)
 ---
 <section id="testimonials" data-sheet="A-04" class="relative scroll-mt-16 py-16 sm:py-20 lg:scroll-mt-20">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-    <SheetHead index="A-04" title="Field Notes">
-      <span class="stamp stamp-blue">Reviewed</span>
+    <SheetHead index="A-04" title="Field Notes" sub="Clients, in their words.">
+      <span class="meta">Reviewed</span>
     </SheetHead>
 
-    {testimonials && (
+    {curated.length > 0 && (
       <div class="mt-12 grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-        {testimonials.map((testimonial, i) => (
+        {curated.map((testimonial, i) => (
           <figure class="flex min-w-0 flex-col">
             <div class="flex items-start gap-4">
               <span class="callout mt-1">{i + 1}</span>
@@ -29,7 +34,7 @@ const { testimonials } = Astro.props
                   alt={testimonial.imageAlt || ''}
                   loading="lazy"
                   decoding="async"
-                  class="testimonial-image w-12 h-12 border border-graphite-800/30 object-cover dark:border-vellum-100/30"
+                  class="testimonial-image h-12 w-12 border border-graphite-800/30 object-cover grayscale dark:border-vellum-100/30"
                 />
               )}
               <div class="text-xs">
@@ -38,7 +43,7 @@ const { testimonials } = Astro.props
                   <p class="meta mt-0.5 wrap-anywhere">{testimonial.location}</p>
                 )}
               </div>
-              <span class="mono-note ml-auto text-[10px] opacity-60">{i + 1}/{testimonials.length}</span>
+              <span class="mono-note ml-auto">{i + 1}/{curated.length}</span>
             </figcaption>
           </figure>
         ))}

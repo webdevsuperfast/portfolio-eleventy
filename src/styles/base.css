@@ -15,6 +15,17 @@ body {
   @apply min-h-svh bg-vellum-100 text-graphite-800 dark:bg-graphite-950 dark:text-vellum-100;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
 /* This allows you to hide Alpine DOM until it's ready to go. */
 [x-cloak] {
   @apply hidden;
@@ -68,4 +79,45 @@ html.dark select {
 .draw {
   stroke-dasharray: var(--draw-length, 600);
   animation: sheet-draw 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Print: drop fixed chrome, force the light palette, show the full proof. */
+@media print {
+  header.fixed,
+  footer.fixed {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  html.dark,
+  html.dark body,
+  html.dark body * {
+    color: #1c1c1a !important;
+  }
+
+  img {
+    filter: none !important;
+  }
+
+  .timeline-sheet {
+    position: static !important;
+  }
+
+  ol.rail {
+    display: block !important;
+    overflow: visible !important;
+    mask: none !important;
+  }
+
+  #portfolio .plate {
+    display: block !important;
+  }
+
+  li,
+  figure {
+    break-inside: avoid;
+  }
 }

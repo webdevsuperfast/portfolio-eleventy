@@ -60,7 +60,7 @@ async function requestInformation() {
     microsoft_site_verification: MICROSOFT_SITE_VERIFICATION,
     resume: RESUME,
     email_address: EMAIL_ADDRESS,
-    turnstile_site_key: TURNSTILE_SITE,
+    turnstile_site_key: TURNSTILE_SITE ? String(TURNSTILE_SITE).trim() : undefined,
     url: siteUrl,
     wp_site_url: (WP_SITE_URL || '').replace(/\/+$/, ''),
   }

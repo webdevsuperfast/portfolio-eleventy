@@ -4,7 +4,9 @@ const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)')
 
 function syncThemeSwitch() {
   if (themeSwitch) {
-    themeSwitch.checked = document.documentElement.classList.contains('dark')
+    const isDark = document.documentElement.classList.contains('dark')
+    themeSwitch.checked = isDark
+    themeSwitch.setAttribute('aria-checked', String(isDark))
   }
 }
 
@@ -21,38 +23,65 @@ function followSystemTheme(event) {
 syncThemeSwitch()
 darkModeQuery.addEventListener('change', followSystemTheme)
 
-const contactSection = document.querySelector('#contact')
+const projectsSection = document.querySelector('#projects')
+const testimonialsSection = document.querySelector('#testimonials')
 const socialFooter = document.querySelector('footer.fixed')
 
-if (contactSection && socialFooter && 'IntersectionObserver' in window) {
+// De-overlap only: Socials stay visible on the hero and contact sheets,
+// where the decision (and the recruiter exit) actually happens.
+if ((projectsSection || testimonialsSection) && socialFooter && 'IntersectionObserver' in window) {
+  const obscured = new Set()
   const observer = new IntersectionObserver(
-    ([entry]) => {
-      socialFooter.classList.toggle('opacity-0', entry.isIntersecting)
-      socialFooter.classList.toggle('pointer-events-none', entry.isIntersecting)
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) obscured.add(entry.target)
+        else obscured.delete(entry.target)
+      })
+      const hidden = obscured.size > 0
+      socialFooter.classList.toggle('opacity-0', hidden)
+      socialFooter.classList.toggle('pointer-events-none', hidden)
+      socialFooter.classList.toggle('invisible', hidden)
     },
     { threshold: 0.1 }
   )
 
-  observer.observe(contactSection)
+  if (projectsSection) observer.observe(projectsSection)
+  if (testimonialsSection) observer.observe(testimonialsSection)
 }
 
-// Sheet index: track which drawing sheet is in view.
+// Sheet index: track which drawing sheet is in view (scroll-position based,
+// so the active state follows smooth scrolling without observer lag).
 const sheets = Array.from(document.querySelectorAll('[data-sheet]'))
 
-if (sheets.length && 'IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return
-        window.dispatchEvent(
-          new CustomEvent('sheet:change', {
-            detail: { hash: '#' + entry.target.id },
-          })
-        )
-      })
-    },
-    { rootMargin: '-30% 0px -55% 0px', threshold: 0 }
-  )
+if (sheets.length) {
+  let activeSheet = ''
+  let ticking = false
 
-  sheets.forEach((sheet) => observer.observe(sheet))
+  const updateSheet = () => {
+    ticking = false
+    const line = window.scrollY + window.innerHeight * 0.4
+    let current = sheets[0]
+    for (const sheet of sheets) {
+      const top = sheet.getBoundingClientRect().top + window.scrollY
+      if (top <= line) current = sheet
+      else break
+    }
+    const hash = '#' + current.id
+    if (hash !== activeSheet) {
+      activeSheet = hash
+      window.dispatchEvent(new CustomEvent('sheet:change', { detail: { hash } }))
+    }
+  }
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true
+        requestAnimationFrame(updateSheet)
+      }
+    },
+    { passive: true }
+  )
+  updateSheet()
 }

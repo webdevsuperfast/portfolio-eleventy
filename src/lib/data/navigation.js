@@ -4,7 +4,7 @@ export default [
     route: 'about',
   },
   {
-    name: 'Portfolio',
+    name: 'Selected Work',
     route: 'portfolio',
   },
   {
@@ -12,11 +12,11 @@ export default [
     route: 'projects',
   },
   {
-    name: 'Experience',
+    name: 'Work History',
     route: 'employment',
   },
   {
-    name: 'Testimonials',
+    name: 'Field Notes',
     route: 'testimonials',
   },
   {

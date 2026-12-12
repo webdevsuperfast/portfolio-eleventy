@@ -1,10 +1,13 @@
 ---
-const { index, title } = Astro.props
+const { index, title, sub } = Astro.props
 ---
 <div class="sheet-head">
-  <div class="flex items-baseline gap-4">
-    <span class="sheet-index">{index}</span>
-    <h2 class="sheet-title">{title}</h2>
+  <div>
+    <div class="flex items-baseline gap-4">
+      <span class="sheet-index">{index}</span>
+      <h2 class="sheet-title">{title}</h2>
+    </div>
+    {sub && <p class="mt-2 font-note text-xs text-graphite-500 dark:text-vellum-300">{sub}</p>}
   </div>
   <slot />
 </div>

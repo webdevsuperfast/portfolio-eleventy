@@ -1,7 +1,8 @@
 ---
 import navigation from '../lib/data/navigation.js'
 
-const { site } = Astro.props
+const { site, hiddenRoutes = [] } = Astro.props
+const navItems = navigation.filter((nav) => !hiddenRoutes.includes(nav.route))
 const sheetRefs = {
   about: 'A-00',
   portfolio: 'A-01',
@@ -17,31 +18,31 @@ const author = site.author || 'Rotsen Mark Acob'
   x-data="siteHeader"
   @keydown.escape.window="closeNav()"
 >
-  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex h-16 items-stretch justify-between gap-4 lg:h-20" x-data="filterNav">
+  <div class="container mx-auto px-3 sm:px-6 lg:px-8">
+    <div class="flex h-16 items-stretch justify-between gap-1 sm:gap-2 lg:h-20" x-data="filterNav">
       <a
         href="#about"
         aria-label={`${author} - sheet index`}
-        class="flex items-center gap-3 border-r border-graphite-800/25 pr-4 dark:border-vellum-100/20 sm:pr-6"
+        class="flex items-center gap-2 border-r border-graphite-800/25 pr-3 dark:border-vellum-100/20 sm:gap-3 sm:pr-6"
       >
         <svg class="size-9 shrink-0" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path fill="currentColor" d="M25 70V30a5 5 135 0 1 5-5h40a5 5 45 0 1 5 5v10H45a4.996 4.996 134.98 0 0-4.996 5l.02 30H30a5 5 45 0 1-5-5zM70 60.078l-5-.039A4.97 4.97 135.273 0 0 59.99 65l-.008 4.914A5.078 5.078 45.05 0 0 65.061 75H75v-9.882a5.04 5.04 45.223 0 0-5-5.04z" transform="translate(-25 -25)" />
         </svg>
-        <span class="hidden leading-none sm:block">
-          <span class="block text-[11px] font-semibold uppercase tracking-[0.16em]">{author}</span>
+        <span class="min-w-0 leading-none">
+          <span class="block max-w-[20vw] truncate text-[11px] font-semibold uppercase tracking-[0.16em] sm:max-w-none">{author}</span>
         </span>
       </a>
 
       <nav aria-label="Sheet index" class="hidden flex-1 items-stretch xl:flex">
-        {navigation.map((nav) => (
+        {navItems.map((nav) => (
           <a
             href={`#${nav.route}`}
             @click="clicked($event)"
-            x-bind:aria-current={`value === '#${nav.route}' ? 'true' : 'false'`}
+            x-bind:aria-current={`value === '#${nav.route}' ? 'true' : undefined`}
             x-bind:class={`value === '#${nav.route}' ? 'bg-graphite-800 text-vellum-100 dark:bg-vellum-100 dark:text-graphite-900' : ''`}
-            class="flex items-center gap-2.5 border-r border-graphite-800/25 px-4 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-graphite-800/5 dark:border-vellum-100/20 dark:hover:bg-vellum-100/5"
+            class="flex items-center gap-2.5 whitespace-nowrap border-r border-graphite-800/25 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-graphite-800/5 dark:border-vellum-100/20 dark:hover:bg-vellum-100/5 2xl:px-4"
           >
-            <span class="mono-note text-[11px] opacity-70">{sheetRefs[nav.route]}</span>
+            <span class="mono-note shrink-0">{sheetRefs[nav.route]}</span>
             {nav.name}
           </a>
         ))}
@@ -50,15 +51,17 @@ const author = site.author || 'Rotsen Mark Acob'
       <div class="flex items-stretch">
         <label
           for="toggle-dark-mode"
-          class="flex cursor-pointer items-center gap-3 border-l border-graphite-800/25 px-3 dark:border-vellum-100/20 sm:px-4"
+          class="flex min-h-11 cursor-pointer items-center gap-1.5 border-l border-graphite-800/25 px-2 py-2.5 dark:border-vellum-100/20 sm:gap-3 sm:px-4"
         >
-          <span class="meta hidden sm:inline">Theme</span>
+          <span class="meta">Theme</span>
           <span class="relative block h-6 w-10 border border-graphite-800/60 dark:border-vellum-100/60">
             <input
               id="toggle-dark-mode"
               type="checkbox"
+              role="switch"
+              aria-checked="false"
               class="peer sr-only"
-              aria-label="Dark mode"
+              aria-label="Theme: dark mode"
               @click="setTheme"
             />
             <span class="absolute inset-y-0 left-0 w-1/2 bg-graphite-800 transition-transform peer-checked:translate-x-full peer-checked:bg-trace-300 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-prussian-700 dark:bg-vellum-100 dark:peer-checked:bg-trace-300 dark:peer-focus-visible:outline-prussian-300"></span>
@@ -71,9 +74,9 @@ const author = site.author || 'Rotsen Mark Acob'
           x-bind:aria-expanded="navOpen"
           x-bind:aria-label="navOpen ? 'Close menu' : 'Open menu'"
           aria-controls="mobile-navigation"
-          class="group flex items-center gap-3 border-l border-graphite-800/25 px-3 dark:border-vellum-100/20 sm:px-4 xl:hidden"
+          class="group flex items-center gap-1.5 border-l border-graphite-800/25 px-2 dark:border-vellum-100/20 sm:gap-3 sm:px-4 xl:hidden"
         >
-          <span class="meta hidden sm:inline">Menu</span>
+          <span class="meta">Menu</span>
           <span class="relative flex size-11 items-center justify-center">
             <span
               x-bind:class="navOpen ? 'translate-y-0 rotate-45' : '-translate-y-1.5'"
@@ -97,15 +100,15 @@ const author = site.author || 'Rotsen Mark Acob'
     x-cloak
     x-data="filterNav"
   >
-    {navigation.map((nav) => (
+    {navItems.map((nav) => (
       <a
         href={`#${nav.route}`}
         @click="clicked($event); navOpen = false"
-        x-bind:aria-current={`value === '#${nav.route}' ? 'true' : 'false'`}
+        x-bind:aria-current={`value === '#${nav.route}' ? 'true' : undefined`}
         x-bind:class={`value === '#${nav.route}' ? 'bg-graphite-800 text-vellum-100 dark:bg-vellum-100 dark:text-graphite-900' : ''`}
         class="flex items-baseline gap-4 border-b border-graphite-800/15 px-6 py-4 text-2xl uppercase tracking-wide transition-colors hover:bg-graphite-800/5 dark:border-vellum-100/10 dark:hover:bg-vellum-100/5"
       >
-        <span class="mono-note text-xs opacity-60">{sheetRefs[nav.route]}</span>
+        <span class="mono-note text-xs">{sheetRefs[nav.route]}</span>
         {nav.name}
       </a>
     ))}

@@ -13,12 +13,16 @@ async function requestProjects() {
           databaseId
           title
           slug
+          link
           content
           featuredImage {
             node {
               altText
               sourceUrl
             }
+          }
+          projectDetails {
+            url
           }
           types {
             nodes {
@@ -55,6 +59,7 @@ async function requestProjects() {
           item.featuredImage && item.featuredImage.node
             ? item.featuredImage.node.altText
             : null,
+        url: item.projectDetails.url || item.link || null,
         types: (item.types?.nodes ?? []).map((type) => type.name),
       })
     }
