@@ -1,57 +1,61 @@
 ---
 import { sanitize } from '../../lib/sanitize.js'
 
-const { site, portfolio, sheetCount = 6, testimonialCount = 0 } = Astro.props
+const { site, portfolio, sheetCount = 6, testimonialCount = 0, hiddenRoutes = [] } = Astro.props
+// Elevation labels follow the sheets actually rendered (F9): a hidden
+// section drops its row and the count, instead of a hardcoded six.
+const elevationSheets = [
+  { route: 'about', code: 'A-00', label: 'COVER', y: 45 },
+  { route: 'portfolio', code: 'A-01', label: 'WORK', y: 94 },
+  { route: 'projects', code: 'A-02', label: 'PROJECTS', y: 142 },
+  { route: 'employment', code: 'A-03', label: 'RECORD', y: 191 },
+  { route: 'testimonials', code: 'A-04', label: 'NOTES', y: 240 },
+  { route: 'contact', code: 'A-05', label: 'SUBMITTAL', y: 288 },
+].filter((sheet) => !hiddenRoutes.includes(sheet.route))
+const sheetWords = ['', 'one', 'two', 'three', 'four', 'five', 'six']
+const elevationDesc = `${sheetWords[elevationSheets.length] || elevationSheets.length} stacked sheets labelled ${elevationSheets.map((s) => s.code).join(', ')}.`
 
 // The WP copy opens in the third person; drop the name and carry it in the first person.
+// Each pair must match: a drifted source sentence fails the build instead of
+// silently shipping third-person copy (F20).
+const PERSON_REWRITES = [
+  ['Rotsen Mark Acob is a WordPress developer and web designer.', 'I am a WordPress developer and web designer.'],
+  ['He builds', 'I build'],
+  ['His portfolio', 'My portfolio'],
+  ['Tell him what you are building', 'Tell me what you are building'],
+  ['integrates web APIs, and works on', 'integrate web APIs, and work on'],
+  ['and responds within', 'and respond within'],
+  ['he follows up', 'I follow up'],
+]
 let aboutCopy = sanitize(site.pageContent)
-if (aboutCopy.includes('Rotsen Mark Acob is a WordPress developer and web designer.')) {
-  aboutCopy = aboutCopy
-    .replace('Rotsen Mark Acob is a WordPress developer and web designer.', 'I am a WordPress developer and web designer.')
-    .replace('He builds', 'I build')
-    .replace('His portfolio', 'My portfolio')
-    .replace('Tell him what you are building', 'Tell me what you are building')
-    .replace('integrates web APIs, and works on', 'integrate web APIs, and work on')
-    .replace('and responds within', 'and respond within')
-    .replace('he follows up', 'I follow up')
+// Anchor gate: only rewrite when the third-person opener is present.
+// Once anchored, every later pair must match or the build fails (F20).
+if (aboutCopy.includes(PERSON_REWRITES[0][0])) {
+  for (const [from, to] of PERSON_REWRITES) {
+    if (!aboutCopy.includes(from)) {
+      throw new Error(`About copy rewrite did not match: "${from}" — WordPress text drifted; update PERSON_REWRITES in About.astro.`)
+    }
+    aboutCopy = aboutCopy.replace(from, to)
+  }
 }
 // Keep the testimonial claim in step with what the Field Notes sheet renders.
-if (testimonialCount > 0) {
+if (testimonialCount > 0 && /six(?= client testimonials)/i.test(aboutCopy)) {
   aboutCopy = aboutCopy.replace(/six(?= client testimonials)/i, String(testimonialCount))
 }
 const firstProject = portfolio?.[0]
 const siteHost = (site.url || '').replace('https://', '')
 ---
-<section id="about" data-sheet="A-00" class="relative scroll-mt-16 pb-16 pt-20 sm:pb-20 sm:pt-24 lg:scroll-mt-20 xl:pt-28">
+<section id="about" data-sheet="A-00" class="relative scroll-mt-28 pb-16 pt-20 sm:pb-20 sm:pt-24 lg:scroll-mt-20 xl:pt-28">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-graphite-800/25 pb-3 dark:border-vellum-100/20">
       <span class="sheet-index">A-00 / Cover sheet</span>
-      <span class="meta">NTS · Rev 03 · 2026</span>
+      <span class="meta"><span class="sr-only">Not to scale.</span> NTS · Rev 03 · 2026</span>
     </div>
 
-    <div class="title-block mt-5 grid grid-cols-2 sm:grid-cols-4">
-      <div class="tb-cell border-r border-b sm:border-b-0">
-        <span class="tb-key">Project</span>
-        {siteHost}
-      </div>
-      <div class="tb-cell border-b sm:border-b-0 sm:border-r">
-        <span class="tb-key">Set</span>
-        {String(sheetCount).padStart(2, '0')} sheets
-      </div>
-      <div class="tb-cell border-r">
-        <span class="tb-key">Issued</span>
-        For consultation
-      </div>
-      <div class="tb-cell">
-        <span class="tb-key">Drawn by</span>
-        RMA
-      </div>
-    </div>
-
-    <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-14">
+    <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-14">
       <div>
-        <p class="meta max-w-[52ch] text-pretty">{site.pageTitle}</p>
-        <h1 class="sheet-title mt-4 [font-stretch:125%] text-balance">{site.author || 'Rotsen Mark Acob'}, {site.job_title}</h1>
+        <h1 class="sheet-title [font-stretch:125%] text-balance">{site.author || 'Rotsen Mark Acob'}, {site.job_title}</h1>
+        <p class="meta mt-4 max-w-[52ch] text-pretty">{site.pageTitle}</p>
 
         <div class="mt-6 flex flex-col gap-3 border-t border-graphite-800/25 pt-5 dark:border-vellum-100/20 sm:flex-row sm:flex-wrap sm:items-stretch">
           <a href="#contact" id="open-contact" class="btn btn-solid">Request a Free Consultation</a>
@@ -64,26 +68,42 @@ const siteHost = (site.url || '').replace('https://', '')
 
         {firstProject && (
           <p class="meta mt-5">
-            First commission filed —{' '}
+            Start with{' '}
             <a href="#portfolio" class="inline-flex min-h-11 items-center gap-2 py-2 font-semibold uppercase tracking-[0.14em] underline underline-offset-4 hover:text-stamp-500">
               {firstProject.title} <span aria-hidden="true">→</span>
             </a>
           </p>
         )}
+
+        <div class="title-block mt-10 grid grid-cols-2 sm:grid-cols-4">
+          <div class="tb-cell border-r border-b sm:border-b-0">
+            <span class="tb-key">Project</span>
+            {siteHost}
+          </div>
+          <div class="tb-cell border-b sm:border-b-0 sm:border-r">
+            <span class="tb-key">Set</span>
+            {String(sheetCount).padStart(2, '0')} sheets
+          </div>
+          <div class="tb-cell border-r">
+            <span class="tb-key">Issued</span>
+            For consultation
+          </div>
+          <div class="tb-cell">
+            <span class="tb-key">Drawn by</span>
+            RMA
+          </div>
+        </div>
       </div>
 
       <figure class="justify-self-start lg:justify-self-end">
         <svg viewBox="0 0 260 340" fill="none" stroke="currentColor" stroke-width="1" class="h-auto w-[180px] text-graphite-800 dark:text-vellum-100 sm:w-[220px] lg:w-[260px]" aria-hidden="true" focusable="false">
           <title id="elev-title">Elevation of this page</title>
-          <desc id="elev-desc">Decorative elevation motif: six stacked sheets labelled A-00 to A-05.</desc>
+          <desc id="elev-desc">Decorative elevation motif: {elevationDesc}</desc>
           <rect x="56" y="24" width="128" height="292" class="draw" style="--draw-length: 840" />
           <path d="M56 73h128M56 121h128M56 170h128M56 219h128M56 267h128" stroke-dasharray="3 3" opacity="0.5" />
-          <text x="64" y="45" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-00 COVER</text>
-          <text x="64" y="94" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-01 WORK</text>
-          <text x="64" y="142" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-02 PROJECTS</text>
-          <text x="64" y="191" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-03 RECORD</text>
-          <text x="64" y="240" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-04 NOTES</text>
-          <text x="64" y="288" class="fill-current stroke-none" font-size="8" letter-spacing="1.4">A-05 SUBMITTAL</text>
+          {elevationSheets.map((sheet) => (
+            <text x="64" y={sheet.y} class="fill-current stroke-none" font-size="8" letter-spacing="1.4">{sheet.code} {sheet.label}</text>
+          ))}
           <g opacity="0.4">
             <path d="M64 52h72M64 60h96M64 70h40" />
             <path d="M64 94h28v12H64zM98 94h28v12H98zM132 94h28v12H132zM64 106h28v12H64zM98 106h28v12H98zM132 106h28v12H132z" />
@@ -101,7 +121,7 @@ const siteHost = (site.url || '').replace('https://', '')
           <path d="M205 40h14" />
           <text x="222" y="43" class="fill-current stroke-none" font-size="7" letter-spacing="0.8">SECTION</text>
           <path d="M184 170h20" />
-          <text x="208" y="173" class="fill-current stroke-none" font-size="7" letter-spacing="0.8">6 SHEETS</text>
+          <text x="208" y="173" class="fill-current stroke-none" font-size="7" letter-spacing="0.8" textLength="30">{sheetCount} SHEETS</text>
           <path d="M56 292h128M56 304h128M56 316h128M96 292v24M140 292v24" />
           <text x="60" y="301" class="fill-current stroke-none" font-size="6" letter-spacing="0.6">RMA</text>
           <text x="100" y="301" class="fill-current stroke-none" font-size="6" letter-spacing="0.6">A-00</text>

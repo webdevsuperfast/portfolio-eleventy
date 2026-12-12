@@ -12,8 +12,10 @@
   @apply font-sans text-[clamp(2.25rem,5.5vw,4.5rem)] font-semibold uppercase leading-[0.92] tracking-[-0.015em] text-balance;
 }
 
+/* Content-bearing meta (dates, counts, labels) is 12px; purely decorative
+   annotation (.sheet-index, .tb-key, .callout, .stamp) stays at 11px. */
 .meta {
-  @apply font-note text-[11px] uppercase leading-relaxed tracking-[0.16em] text-graphite-500 dark:text-vellum-300;
+  @apply font-note text-xs uppercase leading-relaxed tracking-[0.16em] text-graphite-500 dark:text-vellum-300;
 }
 
 .title-block {
@@ -45,7 +47,7 @@
 }
 
 .mono-note {
-  @apply font-mono text-[11px] tabular-nums text-graphite-600 dark:text-vellum-200;
+  @apply font-mono text-xs tabular-nums text-graphite-600 dark:text-vellum-200;
 }
 
 /* Active nav cells invert (graphite on vellum / vellum on graphite), so the
@@ -81,7 +83,17 @@
 }
 
 .tab {
-  @apply min-h-11 border border-transparent px-2 py-1 font-note text-[11px] uppercase tracking-[0.14em] transition-colors hover:border-graphite-800/40 dark:hover:border-vellum-100/40;
+  @apply min-h-11 border border-transparent px-2 py-1 font-note text-xs uppercase tracking-[0.14em] transition-colors hover:border-graphite-800/40 dark:hover:border-vellum-100/40;
+}
+
+/* Over proof sections the Socials pill shrinks to an icon-only exit instead
+   of disappearing, so email/résumé stay reachable mid-scroll. */
+.socials-compact #floating-social-button {
+  @apply px-3 py-2;
+}
+
+.socials-compact .socials-label {
+  @apply sr-only;
 }
 
 .vbox-overlay {

@@ -1,34 +1,30 @@
-// Sync the theme switch with the class set by the inline head script.
-const themeSwitch = document.getElementById('toggle-dark-mode')
-const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)')
+import { initTheme } from './theme.js'
 
-function syncThemeSwitch() {
-  if (themeSwitch) {
-    const isDark = document.documentElement.classList.contains('dark')
-    themeSwitch.checked = isDark
-    themeSwitch.setAttribute('aria-checked', String(isDark))
-  }
-}
+// Theme state is owned by theme.js (F29); app.js only wires page behavior.
+initTheme()
 
-function followSystemTheme(event) {
-  let hasPreference = false
-  try {
-    hasPreference = Boolean(localStorage.getItem('theme'))
-  } catch (error) {}
-  if (hasPreference) return
-  document.documentElement.classList.toggle('dark', event.matches)
-  syncThemeSwitch()
-}
-
-syncThemeSwitch()
-darkModeQuery.addEventListener('change', followSystemTheme)
+// Anchor CTAs to #contact land focus on the Name field once the smooth
+// scroll settles, instead of leaving focus on the section top (F23).
+document.querySelectorAll('a[href="#contact"]').forEach((link) => {
+  link.addEventListener('click', () => {
+    const nameField = document.getElementById('name')
+    if (!nameField) return
+    const focusName = () => nameField.focus({ preventScroll: true })
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTimeout(focusName, 350)
+    } else {
+      setTimeout(focusName, 900)
+    }
+  })
+})
 
 const projectsSection = document.querySelector('#projects')
 const testimonialsSection = document.querySelector('#testimonials')
 const socialFooter = document.querySelector('footer.fixed')
 
-// De-overlap only: Socials stay visible on the hero and contact sheets,
-// where the decision (and the recruiter exit) actually happens.
+// Over proof sections (Projects/Testimonials) the Socials exit shrinks to
+// icon-only instead of disappearing, so email/résumé stay reachable.
+// (Earlier behaviour hid it entirely there — F12.)
 if ((projectsSection || testimonialsSection) && socialFooter && 'IntersectionObserver' in window) {
   const obscured = new Set()
   const observer = new IntersectionObserver(
@@ -37,10 +33,7 @@ if ((projectsSection || testimonialsSection) && socialFooter && 'IntersectionObs
         if (entry.isIntersecting) obscured.add(entry.target)
         else obscured.delete(entry.target)
       })
-      const hidden = obscured.size > 0
-      socialFooter.classList.toggle('opacity-0', hidden)
-      socialFooter.classList.toggle('pointer-events-none', hidden)
-      socialFooter.classList.toggle('invisible', hidden)
+      socialFooter.classList.toggle('socials-compact', obscured.size > 0)
     },
     { threshold: 0.1 }
   )
@@ -84,4 +77,26 @@ if (sheets.length) {
     { passive: true }
   )
   updateSheet()
+}
+
+// Back to top (F30): reveal once the reader is well past the first sheet;
+// return focus to the brand/title link after the smooth scroll settles.
+const backToTop = document.getElementById('back-to-top')
+if (backToTop) {
+  const toggleBackToTop = () => {
+    const show = window.scrollY > window.innerHeight * 1.5
+    backToTop.classList.toggle('opacity-0', !show)
+    backToTop.classList.toggle('pointer-events-none', !show)
+    backToTop.classList.toggle('invisible', !show)
+    backToTop.tabIndex = show ? 0 : -1
+  }
+  toggleBackToTop()
+  window.addEventListener('scroll', toggleBackToTop, { passive: true })
+  backToTop.addEventListener('click', (event) => {
+    event.preventDefault()
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+    const brand = document.querySelector('header a[href="#about"]')
+    setTimeout(() => brand?.focus({ preventScroll: true }), reduced ? 80 : 900)
+  })
 }

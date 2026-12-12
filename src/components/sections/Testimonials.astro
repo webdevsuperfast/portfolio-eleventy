@@ -4,13 +4,15 @@ import SheetHead from '../SheetHead.astro'
 import { sanitize } from '../../lib/sanitize.js'
 
 const { testimonials = [] } = Astro.props
-// Platform-attributed records are filtered in src/pages/index.astro so the
+// Platform-titled records are filtered in src/pages/index.astro so the
 // hero copy count and the rendered figures share one source of truth.
-const curated = [...testimonials].sort(
-  (a, b) => sanitize(b.content).trim().length - sanitize(a.content).trim().length
-)
+// Avatar images are decorative (alt="") and may show a platform logo from
+// the source record; attribution is the name/location beside each figure.
+// Preserve authored (WordPress) order: sorting longest-first opened the
+// sheet with its heaviest wall of text; order on the platform is editorial.
+const curated = [...testimonials]
 ---
-<section id="testimonials" data-sheet="A-04" class="relative scroll-mt-16 py-16 sm:py-20 lg:scroll-mt-20">
+<section id="testimonials" data-sheet="A-04" class="relative scroll-mt-28 py-16 sm:py-20 lg:scroll-mt-20">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <SheetHead index="A-04" title="Client Testimonials" sub="Clients, in their words.">
       <span class="meta">Reviewed</span>
@@ -31,7 +33,8 @@ const curated = [...testimonials].sort(
                   width={100}
                   height={100}
                   format="webp"
-                  alt={testimonial.imageAlt || ''}
+                  alt=""
+                  aria-hidden="true"
                   loading="lazy"
                   decoding="async"
                   class="testimonial-image h-12 w-12 border border-graphite-800/30 object-cover grayscale dark:border-vellum-100/30"

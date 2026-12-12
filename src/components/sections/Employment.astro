@@ -13,7 +13,7 @@ const hasOverlap = ranges.some((range, i) =>
   ranges.some((other, j) => i !== j && range.start < other.end && other.start < range.end)
 )
 ---
-<section id="employment" data-sheet="A-03" class="relative scroll-mt-16 overflow-x-clip py-16 sm:py-20 lg:scroll-mt-20">
+<section id="employment" data-sheet="A-03" class="relative scroll-mt-28 overflow-x-clip py-16 sm:py-20 lg:scroll-mt-20">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <SheetHead index="A-03" title="Work History">
       <span class="meta">On record</span>
@@ -47,7 +47,7 @@ const hasOverlap = ranges.some((range, i) =>
                   {job.start}{job.end ? ` – ${job.end}` : ''}
                 </span>
               </div>
-              <div class="min-w-0 sm:col-start-3">
+              <div class="min-w-0 sm:col-start-3" data-timeline-content>
                 <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <h3 class="wrap-anywhere text-lg font-semibold uppercase tracking-[0.06em]">{job.position}</h3>
                   {job.company && <span class="meta">{job.company}</span>}

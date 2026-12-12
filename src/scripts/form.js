@@ -5,6 +5,7 @@ const button = form?.querySelector('button[type="submit"]')
 
 if (form && status && button) {
   const originalLabel = button.textContent
+  const mailtoFallback = document.querySelector('#form-mailto')
   const fallbackEmail = () => {
     if (form.dataset.contactEmail) return form.dataset.contactEmail
     const link = document.querySelector('a[href^="mailto:"]')
@@ -19,7 +20,7 @@ if (form && status && button) {
   }
 
   const DRAFT_KEY = 'rotsen-contact-draft-v1';
-  const DRAFT_FIELDS = ['name', 'email', 'website', 'services', 'message'];
+  const DRAFT_FIELDS = ['name', 'email', 'website', 'services', 'budget', 'timeline', 'message'];
   const draftNote = document.querySelector('#draft-note');
   const draftClear = document.querySelector('#draft-clear');
   let draftTimer = null;
@@ -80,29 +81,33 @@ if (form && status && button) {
     return field.validationMessage;
   };
 
+  const validateField = (name) => {
+    const field = form.elements.namedItem(name);
+    if (!field || !field.id) return null;
+    let message = '';
+    if (!field.checkValidity()) {
+      message = fieldMessage(name, field);
+    } else if (name === 'website' && field.value.trim()) {
+      const bare = field.value
+        .trim()
+        .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+        .replace(/\/.*$/, '');
+      if (!/^[^\s]+\.[^\s]+$/.test(bare)) {
+        message = 'Enter a website like example.com, or leave this blank.';
+      }
+    }
+    if (message) {
+      showFieldError(field, message);
+      return field;
+    }
+    clearFieldError(field);
+    return null;
+  };
+
   const validateForm = () => {
     let firstInvalid = null;
     for (const name of DRAFT_FIELDS) {
-      const field = form.elements.namedItem(name);
-      if (!field || !field.id) continue;
-      let message = '';
-      if (!field.checkValidity()) {
-        message = fieldMessage(name, field);
-      } else if (name === 'website' && field.value.trim()) {
-        const bare = field.value
-          .trim()
-          .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
-          .replace(/\/.*$/, '');
-        if (!/^[^\s]+\.[^\s]+$/.test(bare)) {
-          message = 'Enter a website like example.com, or leave this blank.';
-        }
-      }
-      if (message) {
-        showFieldError(field, message);
-        firstInvalid ||= field;
-      } else {
-        clearFieldError(field);
-      }
+      firstInvalid ||= validateField(name);
     }
     return firstInvalid;
   };
@@ -120,7 +125,6 @@ if (form && status && button) {
       }
       if (restored) {
         draftNote?.classList.remove('hidden');
-        validateForm();
       }
     }
   } catch (error) {}
@@ -135,9 +139,16 @@ if (form && status && button) {
   messageField?.addEventListener('input', updateMessageCount);
   updateMessageCount();
 
+  // A field counts as visited once it has had focus this session. Restored
+  // draft values arrive without focus, so they stay silent until visited —
+  // but tabbing through an empty required field and leaving it errors on
+  // blur, not only at submit (F15).
+  const visitedFields = new Set();
+
   const onFieldInput = (event) => {
     const field = event.target;
     if (!field || !DRAFT_FIELDS.includes(field.name)) return;
+    visitedFields.add(field.name);
     clearFieldError(field);
     clearTimeout(draftTimer);
     draftTimer = setTimeout(saveDraft, 300);
@@ -145,28 +156,67 @@ if (form && status && button) {
 
   form.addEventListener('input', onFieldInput);
   form.addEventListener('change', onFieldInput);
+  form.addEventListener('focusin', (event) => {
+    const field = event.target;
+    if (field && DRAFT_FIELDS.includes(field.name)) visitedFields.add(field.name);
+  });
 
-  draftClear?.addEventListener('click', () => {
+  form.addEventListener('focusout', (event) => {
+    const field = event.target;
+    if (!field || !DRAFT_FIELDS.includes(field.name)) return;
+    if (visitedFields.has(field.name) || field.value?.trim()) {
+      validateField(field.name);
+    }
+  });
+
+  // F8: discarding a restored draft is irreversible — confirm inline
+  // (in-form, no modal) before clearing anything.
+  const draftConfirm = document.querySelector('#draft-confirm');
+  const draftConfirmYes = document.querySelector('#draft-confirm-yes');
+  const draftConfirmNo = document.querySelector('#draft-confirm-no');
+  const hideDraftConfirm = () => draftConfirm?.classList.add('hidden');
+  const resetForm = () => {
     clearDraft();
     form.reset();
+    visitedFields.clear();
     for (const name of DRAFT_FIELDS) {
       const field = form.elements.namedItem(name);
       if (field) clearFieldError(field);
     }
+    hideDraftConfirm();
     form.elements.namedItem('name')?.focus();
+    // Programmatic focus for the restart shouldn't count as a visit:
+    // leaving Name empty right after discard stays silent until refocused.
+    visitedFields.delete('name');
+  };
+  draftClear?.addEventListener('click', () => {
+    if (draftConfirm) {
+      draftConfirm.classList.remove('hidden');
+      draftConfirmYes?.focus();
+    } else {
+      resetForm();
+    }
+  });
+  draftConfirmYes?.addEventListener('click', resetForm);
+  draftConfirmNo?.addEventListener('click', () => {
+    hideDraftConfirm();
+    draftClear?.focus();
   });
 
   document.querySelector('#send-another')?.addEventListener('click', () => {
     clearDraft();
     form.reset();
+    visitedFields.clear();
     for (const name of DRAFT_FIELDS) {
       const field = form.elements.namedItem(name);
       if (field) clearFieldError(field);
     }
     status.textContent = '';
+    mailtoFallback?.classList.add('hidden');
     success?.classList.add('hidden');
     form.classList.remove('hidden');
     form.elements.namedItem('name')?.focus();
+    visitedFields.delete('name');
   });
 
   const normalizeWebsite = (value) => {
@@ -175,9 +225,47 @@ if (form && status && button) {
     return /^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? v : `https://${v}`
   }
 
+  const buildMailto = () => {
+    const email = fallbackEmail()
+    if (!email || !mailtoFallback) return null
+    const value = (name) => (form.elements.namedItem(name)?.value ?? '').trim()
+    const service = value('services') || 'Consultation request'
+    const lines = [
+      `Name: ${value('name')}`,
+      `Email: ${value('email')}`,
+      value('website') && `Website: ${normalizeWebsite(value('website'))}`,
+      `Service: ${service}`,
+      value('budget') && `Budget: ${value('budget')}`,
+      value('timeline') && `Timeline: ${value('timeline')}`,
+      '',
+      value('message'),
+    ].filter(Boolean)
+    mailtoFallback.href = `mailto:${email}?subject=${encodeURIComponent(
+      `Consultation request - ${service}`
+    )}&body=${encodeURIComponent(lines.join('\n'))}`
+    return mailtoFallback.href
+  }
+
+  mailtoFallback?.addEventListener('click', (event) => {
+    if (!form.querySelector('.cf-turnstile')) {
+      const firstInvalid = validateForm();
+      if (firstInvalid) {
+        event.preventDefault();
+        status.textContent =
+          'Please complete the highlighted fields, then email your request.';
+        firstInvalid.focus();
+        return;
+      }
+      status.textContent = '';
+    }
+    buildMailto();
+  })
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
     status.textContent = ''
+    const mailtoPrimary = !form.querySelector('.cf-turnstile')
+    if (!mailtoPrimary) mailtoFallback?.classList.add('hidden')
 
     const firstInvalid = validateForm();
     if (firstInvalid) {
@@ -187,14 +275,37 @@ if (form && status && button) {
       return;
     }
 
+    if (mailtoPrimary) {
+      const href = buildMailto()
+      if (href) window.location.href = href
+      return
+    }
+
     const turnstileToken =
       form.elements.namedItem('cf-turnstile-response')?.value ?? '';
     if (!turnstileToken) {
+      const widget = form.querySelector('.cf-turnstile')
+      if (!widget || !window.turnstile) {
+        const href = buildMailto()
+        if (href) {
+          showError("Online verification isn't available right now.")
+          mailtoFallback.classList.remove('hidden')
+          mailtoFallback.focus()
+          return
+        }
+      }
       showError(
-        form.querySelector('.cf-turnstile')
-          ? "Verification hasn't finished yet. Please complete the check above, then send again."
+        widget
+          ? "Verification hasn't finished yet. Please complete the check below, then send again."
           : "Online verification isn't available right now."
       );
+      if (widget) {
+        // The widget is the only actionable element here — bring it into
+        // view and focus, instead of leaving a text-only error (F16).
+        widget.setAttribute('tabindex', '-1');
+        widget.scrollIntoView({ block: 'center' });
+        widget.focus({ preventScroll: true });
+      }
       return;
     }
 
@@ -221,6 +332,10 @@ if (form && status && button) {
         form.elements.namedItem('services')?.value ?? ''
       )
       fields.append('fmessage', form.elements.namedItem('message')?.value ?? '')
+      const budgetVal = form.elements.namedItem('budget')?.value ?? ''
+      if (budgetVal) fields.append('fbudget', budgetVal)
+      const timelineVal = form.elements.namedItem('timeline')?.value ?? ''
+      if (timelineVal) fields.append('ftimeline', timelineVal)
       fields.append('_wpcf7_unit_tag', '1d3501d')
       fields.append('_wpcf7_turnstile_response', turnstileToken);
 
@@ -233,7 +348,22 @@ if (form && status && button) {
       const data = await response.json().catch(() => ({}))
 
       if (!response.ok || data.status !== 'mail_sent') {
-        showError('Message could not be sent. Please try again.')
+        // F12: name the failure + recovery instead of one generic line.
+        // CF7 status/invalid_fields vary by install; never echo raw
+        // server text into the page.
+        const st = data.status || ''
+        const invalid = Array.isArray(data.invalid_fields) ? data.invalid_fields.length : 0
+        if (response.status === 429) {
+          showError('Too many requests — please wait a minute and try again.')
+        } else if (response.status === 400 || st === 'validation_failed' || invalid > 0) {
+          showError('Some fields were rejected by the server. Review the highlighted fields above; if the problem persists, email me directly.')
+        } else if (response.status >= 500 || st === 'aborted' || st === 'spam') {
+          showError('The server could not send your request right now. Your details are still here — try again, or email me directly.')
+        } else if (!response.ok) {
+          showError(`The request failed (${response.status}). Your details are still here — try again, or email me directly.`)
+        } else {
+          showError('Your request was not sent. Please try again, or email me directly.')
+        }
         return
       }
 
@@ -244,8 +374,8 @@ if (form && status && button) {
         success.classList.remove('hidden')
         success.focus({ preventScroll: true })
       } else {
-        status.textContent =
-          'Message sent. I will reply within 1-2 business days.'
+          status.textContent =
+            'Consultation request sent. I will reply within 1-2 business days to arrange your free 30-minute consultation call.'
       }
     } catch (error) {
       showError(

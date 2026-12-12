@@ -66,9 +66,14 @@ if (timeline && !reducedMotion.matches) {
       const next = sheets[index + 1]
       if (!next) return
 
-      gsap.set(sheet, { transformOrigin: 'top left' })
+      // Scale only the content column as sheets stack: the date column
+      // stays full-size so earlier appointments stay scannable (F11).
+      const content = sheet.querySelector('[data-timeline-content]')
+      if (!content) return
 
-      gsap.to(sheet, {
+      gsap.set(content, { transformOrigin: 'top left' })
+
+      gsap.to(content, {
         scale: Math.max(0.9, 1 - (sheets.length - index - 1) * 0.02),
         ease: 'none',
         scrollTrigger: {

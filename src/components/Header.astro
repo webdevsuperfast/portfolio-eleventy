@@ -11,6 +11,17 @@ const sheetRefs = {
   testimonials: 'A-04',
   contact: 'A-05',
 }
+// Sighted short names for the compact index (F4): full names only fit
+// via horizontal scroll; these keep every destination legible at 360px
+// without displacing the sheet code. Keyed by route, falls back to name.
+const shortRefs = {
+  about: 'About',
+  portfolio: 'Work',
+  projects: 'Projects',
+  employment: 'Record',
+  testimonials: 'Notes',
+  contact: 'Contact',
+}
 const author = site.author || 'Rotsen Mark Acob'
 ---
 <header
@@ -29,18 +40,18 @@ const author = site.author || 'Rotsen Mark Acob'
           <path fill="currentColor" d="M25 70V30a5 5 135 0 1 5-5h40a5 5 45 0 1 5 5v10H45a4.996 4.996 134.98 0 0-4.996 5l.02 30H30a5 5 45 0 1-5-5zM70 60.078l-5-.039A4.97 4.97 135.273 0 0 59.99 65l-.008 4.914A5.078 5.078 45.05 0 0 65.061 75H75v-9.882a5.04 5.04 45.223 0 0-5-5.04z" transform="translate(-25 -25)" />
         </svg>
         <span class="min-w-0 leading-none">
-          <span class="block max-w-[20vw] truncate text-[11px] font-semibold uppercase tracking-[0.16em] sm:max-w-none">{author}</span>
+          <span class="block text-[11px] font-semibold uppercase leading-tight tracking-[0.16em]">{author}</span>
         </span>
       </a>
 
-      <nav aria-label="Sheet index" class="hidden flex-1 items-stretch xl:flex">
+      <nav aria-label="Sheet index" class="hidden flex-1 items-stretch lg:flex" x-bind:inert="!wideNav">
         {navItems.map((nav) => (
           <a
             href={`#${nav.route}`}
             @click="clicked($event)"
             x-bind:aria-current={`value === '#${nav.route}' ? 'true' : undefined`}
             x-bind:class={`value === '#${nav.route}' ? 'bg-graphite-800 text-vellum-100 dark:bg-vellum-100 dark:text-graphite-900' : ''`}
-            class="flex items-center gap-2.5 whitespace-nowrap border-r border-graphite-800/25 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-graphite-800/5 dark:border-vellum-100/20 dark:hover:bg-vellum-100/5 2xl:px-4"
+            class="flex items-center gap-1.5 whitespace-nowrap border-r border-graphite-800/25 px-1 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors hover:bg-graphite-800/5 dark:border-vellum-100/20 dark:hover:bg-vellum-100/5 sm:px-2 sm:tracking-[0.16em] xl:gap-2.5 xl:px-3 2xl:px-4"
           >
             <span class="mono-note shrink-0">{sheetRefs[nav.route]}</span>
             {nav.name}
@@ -62,7 +73,6 @@ const author = site.author || 'Rotsen Mark Acob'
               aria-checked="false"
               class="peer sr-only"
               aria-label="Theme: dark mode"
-              @click="setTheme"
             />
             <span class="absolute inset-y-0 left-0 w-1/2 bg-graphite-800 transition-transform peer-checked:translate-x-full peer-checked:bg-trace-300 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-prussian-700 dark:bg-vellum-100 dark:peer-checked:bg-trace-300 dark:peer-focus-visible:outline-prussian-300"></span>
           </span>
@@ -74,7 +84,7 @@ const author = site.author || 'Rotsen Mark Acob'
           x-bind:aria-expanded="navOpen"
           x-bind:aria-label="navOpen ? 'Close menu' : 'Open menu'"
           aria-controls="mobile-navigation"
-          class="group flex items-center gap-1.5 border-l border-graphite-800/25 px-2 dark:border-vellum-100/20 sm:gap-3 sm:px-4 xl:hidden"
+          class="group flex items-center gap-1.5 border-l border-graphite-800/25 px-2 dark:border-vellum-100/20 sm:gap-3 sm:px-4 lg:hidden"
         >
           <span class="meta">Menu</span>
           <span class="relative flex size-11 items-center justify-center">
@@ -95,10 +105,11 @@ const author = site.author || 'Rotsen Mark Acob'
   <nav
     id="mobile-navigation"
     aria-label="Sheet index (mobile)"
-    class="border-t border-graphite-800/25 bg-vellum-100 dark:border-vellum-100/20 dark:bg-graphite-950 xl:hidden"
+    class="border-t border-graphite-800/25 bg-vellum-100 dark:border-vellum-100/20 dark:bg-graphite-950 lg:hidden"
     x-show="navOpen"
     x-cloak
     x-data="filterNav"
+    x-bind:inert="!navOpen"
   >
     {navItems.map((nav) => (
       <a
@@ -110,6 +121,31 @@ const author = site.author || 'Rotsen Mark Acob'
       >
         <span class="mono-note text-xs">{sheetRefs[nav.route]}</span>
         {nav.name}
+      </a>
+    ))}
+  </nav>
+
+  {/* Always-visible compact sheet index on small screens, so the current
+      sheet + route navigation is never hidden behind Menu (F30). Full names
+      stay lg+ in the row above. */}
+  <nav
+    id="compact-navigation"
+    aria-label="Sheet index, compact"
+    x-data="filterNav"
+    x-bind:inert="wideNav"
+    class="flex items-stretch overflow-x-auto border-t border-graphite-800/25 bg-vellum-100 dark:border-vellum-100/20 dark:bg-graphite-950 lg:hidden"
+  >
+    {navItems.map((nav) => (
+      <a
+        href={`#${nav.route}`}
+        aria-label={`Sheet ${sheetRefs[nav.route]}: ${nav.name}`}
+        @click="clicked($event)"
+        x-bind:aria-current={`value === '#${nav.route}' ? 'true' : undefined`}
+        x-bind:class={`value === '#${nav.route}' ? 'bg-graphite-800 text-vellum-100 dark:bg-vellum-100 dark:text-graphite-900' : ''`}
+        class="flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors hover:bg-graphite-800/5 dark:hover:bg-vellum-100/5"
+      >
+        <span class="mono-note shrink-0">{sheetRefs[nav.route]}</span>
+        <span class="hidden min-[400px]:inline">{shortRefs[nav.route] || nav.name}</span>
       </a>
     ))}
   </nav>

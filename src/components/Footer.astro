@@ -1,9 +1,17 @@
 ---
 const { social, site } = Astro.props
 ---
-<footer class="fixed bottom-4 z-50 w-full transition-opacity duration-200 lg:bottom-8">
+<footer class="fixed bottom-4 z-50 w-full transition-all duration-200 lg:bottom-8">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="relative" x-data="socialFooter" @click.away="open = false" @keydown.escape.window="open = false">
+      <a
+        id="back-to-top"
+        href="#about"
+        aria-label="Back to top"
+        class="absolute bottom-0 right-[calc(0.75rem+44px)] flex size-11 items-center justify-center border border-graphite-800 bg-vellum-100 text-graphite-800 transition-opacity hover:bg-graphite-800 hover:text-vellum-100 focus-visible:opacity-100 dark:border-vellum-100 dark:bg-graphite-950 dark:text-vellum-100 dark:hover:bg-vellum-100 dark:hover:text-graphite-900 sm:right-[calc(9rem+0.5rem)]"
+      >
+        <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 13V3M4 6.5 8 2.8l4 3.7" /></svg>
+      </a>
       <button
         id="floating-social-button"
         x-on:click="open = !open"
@@ -11,7 +19,7 @@ const { social, site } = Astro.props
         aria-controls="distribution-list"
         class="absolute bottom-0 right-0 flex min-h-11 items-center gap-3 border border-graphite-800 bg-vellum-100 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-graphite-800 transition-colors hover:bg-graphite-800 hover:text-vellum-100 dark:border-vellum-100 dark:bg-graphite-950 dark:text-vellum-100 dark:hover:bg-vellum-100 dark:hover:text-graphite-900"
       >
-        Socials
+        <span class="socials-label">Socials</span>
         <span class="relative flex size-4 items-center justify-center" aria-hidden="true">
           <span class="absolute h-px w-full bg-current"></span>
           <span x-bind:class="open ? 'rotate-90' : ''" class="absolute h-full w-px bg-current transition-transform"></span>

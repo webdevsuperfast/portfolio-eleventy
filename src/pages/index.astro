@@ -28,7 +28,10 @@ const hasPortfolio = portfolio.length > 0
 const hasProjects = projects.length > 0
 const hasEmployment = employment.length > 0
 // Presentation curation lives here so every consumer (hero copy count,
-// rendered figures) agrees: platform-attributed records never render.
+// rendered figures) agrees: records titled for a platform (e.g. Upwork)
+// never render. Remaining figures may still carry a platform logo in
+// their avatar image — that is provenance in the source record, not a
+// platform-titled testimonial; the count claim follows this filter.
 const visibleTestimonials = (testimonials ?? []).filter((t) => !/upwork/i.test(t.title || ''))
 const hasTestimonials = visibleTestimonials.length > 0
 const hiddenRoutes = [
@@ -41,7 +44,7 @@ const sheetCount =
   2 + [hasPortfolio, hasProjects, hasEmployment, hasTestimonials].filter(Boolean).length
 ---
 <Layout title="Rotsen Mark Acob | WordPress Developer & Web Designer" site={site} social={social} hiddenRoutes={hiddenRoutes}>
-  <About site={site} portfolio={portfolio} sheetCount={sheetCount} testimonialCount={visibleTestimonials.length} />
+  <About site={site} portfolio={portfolio} sheetCount={sheetCount} testimonialCount={visibleTestimonials.length} hiddenRoutes={hiddenRoutes} />
   {hasPortfolio && <Portfolio portfolio={portfolio} category={category} />}
   {hasProjects && <Projects projects={projects} />}
   {hasEmployment && <Employment employment={employment} />}

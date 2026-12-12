@@ -73,7 +73,7 @@ const jsonLd = {
         #menu-toggle,
         button[aria-controls="portfolio-filters"],
         label[for="toggle-dark-mode"] { display: none !important; }
-        @media (max-width: 1279px) {
+        @media (max-width: 1023px) {
           #mobile-navigation { display: block !important; }
         }
       </style>
@@ -111,7 +111,9 @@ const jsonLd = {
     {Astro.url.pathname === '/' && (
       <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     )}
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    {site.turnstile_site_key && (
+      <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    )}
     <script>
       import '../scripts/main.js'
     </script>
