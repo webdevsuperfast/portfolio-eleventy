@@ -7,7 +7,7 @@ async function requestProjects() {
       projects(
         first: $first
         after: $after
-        where: {orderby: {field: DATE, order: DESC}}
+        where: {orderby: {field: TITLE, order: ASC}}
         ) {
         nodes {
           databaseId
