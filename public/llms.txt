@@ -1,25 +1,32 @@
 # Rotsen Mark Acob — WordPress Developer & Web Designer
 
-> Rotsen Mark Acob is a WordPress developer and web designer building responsive WordPress sites and WooCommerce stores, integrating web APIs, and providing WordPress troubleshooting and lead-generation support. Portfolio: https://www.rotsenacob.com/ · Contact: hello@rotsenacob.com
+> Rotsen Mark Acob is a WordPress developer and web designer building responsive WordPress sites and WooCommerce stores, integrating web APIs, and providing WordPress troubleshooting and lead-generation support.
 
-## About
-- Site: https://www.rotsenacob.com/ (single-page portfolio: About, Selected Work, Projects, Work History, Field Notes/testimonials, Contact)
-- Current role: Web Developer at Currier Marketing (May 2024 – present, per the Work History section)
-- Résumé: https://standardresume.co/r/YRlivh8oXpoft8SgKK2y9
-- Profiles: https://github.com/webdevsuperfast · https://www.linkedin.com/in/acobrotsen · https://profiles.wordpress.org/frodobean
+## Primary
+- [Homepage and portfolio](https://www.rotsenacob.com/)
+- [About and services](https://www.rotsenacob.com/#about)
+- [Selected work](https://www.rotsenacob.com/#portfolio)
+- [Contact and free 30-minute consultation](https://www.rotsenacob.com/#contact)
+
+## Profiles
+- [GitHub](https://github.com/webdevsuperfast)
+- [LinkedIn](https://www.linkedin.com/in/acobrotsen)
+- [WordPress.org](https://profiles.wordpress.org/frodobean)
+- [Résumé](https://standardresume.co/r/YRlivh8oXpoft8SgKK2y9)
 
 ## Services (from on-page copy)
-- WordPress websites
-- WooCommerce stores
-- Web API integration
-- WordPress troubleshooting
-- Lead generation / customer support systems
+- [WordPress websites](https://www.rotsenacob.com/#about)
+- [WooCommerce stores](https://www.rotsenacob.com/#about)
+- [Web API integration](https://www.rotsenacob.com/#about)
+- [WordPress troubleshooting](https://www.rotsenacob.com/#about)
+- [Lead generation and customer support systems](https://www.rotsenacob.com/#about)
 
 ## Selected proof
-- 24 client projects listed under Selected Work, each linking to the live client website where available
-- Side projects under Projects (e.g. RA Widgets Bundle, built on the SiteOrigin Widgets API)
-- WordPress.org plugin author (FrodoBean), e.g. RA Widgets Animate and Dynamic Contact Info Blocks
+- [Selected Work](https://www.rotsenacob.com/#portfolio): 24 client projects with client credits and links where available
+- [Projects](https://www.rotsenacob.com/#projects): side projects, including RA Widgets Bundle
+- [RA Widgets Animate](https://wordpress.org/plugins/ra-widgets-animate/)
+- [Dynamic Contact Info Blocks](https://wordpress.org/plugins/ra-dynamic-contact-info-blocks/)
 
 ## Contact
-- Consultation form: https://www.rotsenacob.com/#contact (free 30-minute consultation call; replies within 1–2 business days per on-page copy)
-- Email: hello@rotsenacob.com
+- [Consultation form](https://www.rotsenacob.com/#contact) — free 30-minute consultation call; replies within 1–2 business days
+- [Send an email](mailto:hello@rotsenacob.com)
