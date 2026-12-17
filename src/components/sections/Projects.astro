@@ -19,6 +19,7 @@ const { projects = [] } = Astro.props
 
     <div class="mt-4 flex flex-wrap items-baseline justify-between gap-3">
       <p class="meta">Side builds &amp; experiments — {projects.length} filed, latest first</p>
+      <p class="meta lg:hidden">Swipe to browse</p>
     </div>
         <ol
           x-ref="rail"
@@ -72,11 +73,11 @@ const { projects = [] } = Astro.props
           })}
         </ol>
 
-        <div class="mt-4 flex items-center gap-4">
+        <div class="mt-4 flex items-center gap-4 lg:pr-52">
           <div class="h-px flex-1 bg-graphite-800/15 dark:bg-vellum-100/15" aria-hidden="true">
             <div class="h-px origin-left bg-stamp-500 transition-transform duration-300" x-bind:style="'transform: scaleX(' + progress + ')'"></div>
           </div>
-          <span class="mono-note shrink-0" x-text="counter"></span>
+          <span class="mono-note shrink-0 text-sm font-semibold tabular-nums" x-text="counter"></span>
           <span class="sr-only" aria-live="polite" x-text="announced"></span>
           <div class="flex gap-1">
             <button

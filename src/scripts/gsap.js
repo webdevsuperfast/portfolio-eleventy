@@ -8,22 +8,29 @@ const items = gsap.utils.toArray('.portfolio'),
   emptyState = document.querySelector('#portfolio-empty'),
   reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-function applyFilter(filter) {
-  if (!items.length) return
+let expanded = false
+let currentFilter = 'all'
 
-  const state = Flip.getState(items)
+function applyFilter(filter, immediate = false) {
+  if (!items.length) return
+  currentFilter = filter
+
+  const state = immediate ? null : Flip.getState(items)
   let visible = 0
 
   items.forEach((item) => {
     const groups = (item.dataset.groups || '').split(',').filter(Boolean)
-    const matches = filter === 'all' || groups.includes(filter)
+    const baseMatch = filter === 'all' || groups.includes(filter)
+    const matches =
+      baseMatch &&
+      (expanded || filter !== 'all' || item.dataset.featured === 'true')
     item.style.display = matches ? 'inline-block' : 'none'
     const link = item.querySelector('.portfolio-link')
     if (link) link.classList.toggle('vbox-item', matches)
     if (matches) visible++
   })
 
-  if (!reducedMotion.matches) {
+  if (!immediate && !reducedMotion.matches && state) {
     Flip.from(state, {
       duration: 0.5,
       scale: true,
@@ -51,6 +58,15 @@ function applyFilter(filter) {
 window.addEventListener('portfolio:filter', (event) => {
   applyFilter(event.detail?.filter || 'all')
 })
+
+window.addEventListener('portfolio:expand', (event) => {
+  expanded = Boolean(event.detail?.all)
+  applyFilter(currentFilter)
+})
+
+// Establish the collapsed proof set before any interaction, without
+// animating on load.
+applyFilter('all', true)
 
 // Work history: each sheet settles into the stack as the next scrolls over it.
 const timeline = document.querySelector('[data-timeline]')

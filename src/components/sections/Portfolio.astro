@@ -5,10 +5,9 @@ import { sanitize, truncate } from '../../lib/sanitize.js'
 
 const { portfolio = [], category = [] } = Astro.props
 
-// Honest filter sizes, and no placebo tabs: a category covering
-// >=85% of plates filters almost nothing out, so its tab is dropped
-// (the plates still carry the group for any future deep link).
-// `all` is exempt — it is the reset, not a filter.
+// Honest counts: `all` is the reset, and a plate can carry more than
+// one category. Groups may overlap, so subcategory counts need not
+// add up to the total; the sheet says so below the tabs.
 const filterCounts = { all: portfolio.length }
 for (const item of portfolio) {
   for (const group of (item.dataGroups || '').split(',')) {
@@ -16,11 +15,15 @@ for (const item of portfolio) {
     if (key) filterCounts[key] = (filterCounts[key] || 0) + 1
   }
 }
-const visibleCategories = category.filter(
-  (item) =>
-    item.filter === 'all' ||
-    (filterCounts[item.filter] ?? 0) < Math.ceil(portfolio.length * 0.85)
-)
+const categories = category
+const categoryNameByFilter = new Map(category.map((item) => [item.filter, item.name]))
+
+// Lead with a few commissions that already carry a live client link —
+// no outcome claims are invented. Everything else stays behind the
+// disclosure, using only fields WordPress returns.
+const withLiveSite = portfolio.filter((item) => item.clientWebsite)
+const featuredSet = new Set((withLiveSite.length ? withLiveSite : portfolio).slice(0, 6))
+const featuredCount = featuredSet.size
 
 const featuredSrcs = await Promise.all(
   portfolio.map(async (item) => {
@@ -68,7 +71,7 @@ const featuredSrcs = await Promise.all(
         x-bind:class="open ? 'flex' : 'hidden lg:flex'"
         class="z-20 w-full flex-col gap-1 border border-graphite-800/30 bg-vellum-100 p-3 uppercase dark:border-vellum-100/25 dark:bg-graphite-950 lg:w-auto lg:flex-row lg:flex-wrap lg:items-center lg:gap-2 lg:border-0 lg:bg-transparent lg:p-0 dark:lg:bg-transparent"
       >
-        {visibleCategories.map((item, i) => (
+        {categories.map((item, i) => (
           <button
             type="button"
             @click="clicked($event)"
@@ -80,9 +83,6 @@ const featuredSrcs = await Promise.all(
           >
             <span class="mono-note">{i + 1}</span>
             {item.name}
-            {item.filter === 'jamstack' && (
-              <span class="mono-note normal-case tracking-normal">— static sites like this one</span>
-            )}
             <span class="mono-note">· {filterCounts[item.filter] ?? 0}</span>
           </button>
         ))}
@@ -92,8 +92,9 @@ const featuredSrcs = await Promise.all(
     <div class="mt-4 flex flex-wrap items-baseline justify-between gap-3">
       <p class="meta">
         Client commissions —{' '}
-        <span aria-live="polite" x-text="'Showing ' + shown + ' of ' + total + ' projects'">Showing {portfolio.length} of {portfolio.length} projects</span>
-        {' '}/ {visibleCategories.filter((c) => c.filter !== 'all').length} categories
+        <span aria-live="polite" x-text="'Showing ' + shown + ' of ' + total + ' projects'">Showing {featuredCount} of {portfolio.length} projects</span>
+        {' '}/ {categories.filter((c) => c.filter !== 'all').length} categories
+        <span class="mt-1 block normal-case tracking-normal">Groups may overlap — one plate can carry more than one category.</span>
       </p>
     </div>
 
@@ -101,7 +102,12 @@ const featuredSrcs = await Promise.all(
       {portfolio.map((item, i) => {
         const proof = truncate(sanitize(item.content), 140)
         const clientSuffix = item.clientName && item.clientName !== item.title ? `, ${item.clientName}` : ''
-        const categoryHuman = (item.category || 'Project').replace(/[-_]+/g, ' ')
+        const scope = (item.dataGroups || '')
+          .split(',')
+          .map((filter) => categoryNameByFilter.get(filter.trim()))
+          .filter(Boolean)
+          .join(' · ')
+        const categoryHuman = scope || (item.category || 'Project').replace(/[-_]+/g, ' ')
         const titleAttr = item.clientName && item.clientName !== item.title
           ? `${item.title} - ${item.clientName} (${categoryHuman})`
           : `${item.title} (${categoryHuman})`
@@ -109,10 +115,14 @@ const featuredSrcs = await Promise.all(
         // (cdn origin) redirect to the homepage — never use them here;
         // the featured image always opens the lightbox.
         return (
-          <figure data-groups={item.dataGroups} class={`plate portfolio group min-w-0 ${item.category || ''}`}>
+          <figure
+            data-groups={item.dataGroups}
+            data-featured={featuredSet.has(item) ? 'true' : 'false'}
+            class={`plate portfolio group min-w-0 ${item.category || ''}`}
+          >
             <div class="flex items-center justify-between gap-3 border-b border-graphite-800/20 px-3 py-2 dark:border-vellum-100/15">
               <span class="callout">{i + 1}</span>
-              <span class="meta truncate">{item.category}</span>
+              <span class="meta truncate" title={`Scope: ${categoryHuman}`}>Scope / {categoryHuman}</span>
             </div>
             <div class="relative overflow-hidden border-b border-graphite-800/20 dark:border-vellum-100/15">
               <a
@@ -146,7 +156,7 @@ const featuredSrcs = await Promise.all(
               {proof && (
                 <p class="mt-2 wrap-anywhere text-pretty text-sm leading-relaxed text-graphite-500 dark:text-vellum-300">{proof}</p>
               )}
-              {item.clientWebsite ? (
+              {item.clientWebsite && (
                 <span class="mt-3 flex flex-wrap gap-x-4">
                   <a
                     href={item.clientWebsite}
@@ -155,8 +165,6 @@ const featuredSrcs = await Promise.all(
                     class="inline-flex min-h-11 items-center gap-2 px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] underline underline-offset-4 hover:text-stamp-500"
                   >Visit website <svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" /></svg></a>
                 </span>
-              ) : (
-                <p class="meta mt-3">Full-size image — live site on request</p>
               )}
             </figcaption>
           </figure>
@@ -170,6 +178,17 @@ const featuredSrcs = await Promise.all(
         No projects match this filter. Choose another category or All.
       </p>
     </div>
+    {featuredCount < portfolio.length && (
+      <div class="mt-8 flex justify-center">
+        <button
+          type="button"
+          id="portfolio-expand"
+          x-on:click="toggleAll()"
+          x-text="showAll ? 'Hide project list' : 'View all ' + total + ' projects'"
+          class="btn min-h-11"
+        >View all {portfolio.length} projects</button>
+      </div>
+    )}
   </div>
 </section>
 <!-- Portfolio Section -->

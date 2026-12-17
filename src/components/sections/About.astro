@@ -43,55 +43,43 @@ if (testimonialCount > 0 && /six(?= client testimonials)/i.test(aboutCopy)) {
   aboutCopy = aboutCopy.replace(/six(?= client testimonials)/i, String(testimonialCount))
 }
 const firstProject = portfolio?.[0]
-const siteHost = (site.url || '').replace('https://', '')
 ---
-<section id="about" data-sheet="A-00" class="relative scroll-mt-28 pb-16 pt-20 sm:pb-20 sm:pt-24 lg:scroll-mt-20 xl:pt-28">
+<section id="about" data-sheet="A-00" class="relative scroll-mt-36 pb-16 pt-36 sm:pb-20 sm:pt-40 lg:scroll-mt-28 lg:pt-28 xl:pt-32">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-graphite-800/25 pb-3 dark:border-vellum-100/20">
       <span class="sheet-index">A-00 / Cover sheet</span>
-      <span class="meta"><span class="sr-only">Not to scale.</span> NTS · Rev 03 · 2026</span>
+      <span class="meta">NTS (not to scale) · Rev 03 · 2026</span>
+    </div>
+
+    <div class="title-block mt-10 grid grid-cols-2 sm:grid-cols-4">
+      <div class="tb-cell border-r border-b sm:border-b-0">
+        <span class="tb-key">Specialty</span>
+        {site.job_title || 'WordPress developer and web designer'}
+      </div>
+      <div class="tb-cell border-b sm:border-b-0 sm:border-r">
+        <span class="tb-key">Engagement</span>
+        Consultation → fixed quote
+      </div>
+      <div class="tb-cell border-r">
+        <span class="tb-key">Availability</span>
+        Consultation by request
+      </div>
+      <div class="tb-cell">
+        <span class="tb-key">Reply</span>
+        Within 1–2 business days
+      </div>
     </div>
 
     <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-14">
       <div>
-        <h1 class="sheet-title [font-stretch:125%] text-balance">{site.author || 'Rotsen Mark Acob'}, {site.job_title}</h1>
-        <p class="meta mt-4 max-w-[52ch] text-pretty">{site.pageTitle}</p>
-
+        <p class="meta">{site.pageTitle}</p>
+        <h1 class="sheet-title max-w-full text-balance [font-stretch:125%]">{site.author || 'Rotsen Mark Acob'} <span class="mt-3 block text-[0.42em] leading-[1.05] tracking-[0.01em] [font-stretch:100%]">{site.job_title?.replace(/ & /g, ' &\u00a0')}</span></h1>
+        <div class="mt-6 max-w-[65ch] text-pretty text-lg leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_p]:mb-4 [&_p:last-child]:mb-0">{aboutCopy}</div>
         <div class="mt-6 flex flex-col gap-3 border-t border-graphite-800/25 pt-5 dark:border-vellum-100/20 sm:flex-row sm:flex-wrap sm:items-stretch">
-          <a href="#contact" id="open-contact" class="btn btn-solid">Request a Free Consultation</a>
+          <a href="#contact-form" id="open-contact" class="btn btn-solid">Request a Free Consultation</a>
           {site.resume && (
             <a href={site.resume} class="btn">Résumé <svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" /></svg></a>
           )}
-        </div>
-
-        <div class="mt-6 max-w-[65ch] text-pretty text-lg leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_p]:mb-4 [&_p:last-child]:mb-0">{aboutCopy}</div>
-
-        {firstProject && (
-          <p class="meta mt-5">
-            Start with{' '}
-            <a href="#portfolio" class="inline-flex min-h-11 items-center gap-2 py-2 font-semibold uppercase tracking-[0.14em] underline underline-offset-4 hover:text-stamp-500">
-              {firstProject.title} <span aria-hidden="true">→</span>
-            </a>
-          </p>
-        )}
-
-        <div class="title-block mt-10 grid grid-cols-2 sm:grid-cols-4">
-          <div class="tb-cell border-r border-b sm:border-b-0">
-            <span class="tb-key">Project</span>
-            {siteHost}
-          </div>
-          <div class="tb-cell border-b sm:border-b-0 sm:border-r">
-            <span class="tb-key">Set</span>
-            {String(sheetCount).padStart(2, '0')} sheets
-          </div>
-          <div class="tb-cell border-r">
-            <span class="tb-key">Issued</span>
-            For consultation
-          </div>
-          <div class="tb-cell">
-            <span class="tb-key">Drawn by</span>
-            RMA
-          </div>
         </div>
       </div>
 

@@ -20,6 +20,7 @@ async function requestTestimonial() {
           }
           title
           slug
+          date
           testimonialId
           testimonialDetails {
             testimonialLocation
@@ -48,6 +49,7 @@ async function requestTestimonial() {
       id: item.testimonialId,
       title: item.title,
       slug: item.slug,
+      date: item.date,
       content: item.content,
       image:
         item.featuredImage &&

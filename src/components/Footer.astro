@@ -1,9 +1,9 @@
 ---
 const { social, site } = Astro.props
 ---
-<footer class="fixed bottom-4 z-50 w-full transition-all duration-200 lg:bottom-8">
+<footer class="z-50 w-full border-t border-graphite-800/20 bg-vellum-100 py-4 transition-all duration-200 dark:border-vellum-100/20 dark:bg-graphite-950 lg:fixed lg:bottom-8 lg:border-0 lg:bg-transparent lg:p-0">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="relative" x-data="socialFooter" @click.away="open = false" @keydown.escape.window="open = false">
+    <div class="relative h-11 lg:h-auto" x-data="socialFooter" @click.away="open = false" @keydown.escape.window="open = false">
       <a
         id="back-to-top"
         href="#about"

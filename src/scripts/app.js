@@ -3,9 +3,8 @@ import { initTheme } from './theme.js'
 // Theme state is owned by theme.js (F29); app.js only wires page behavior.
 initTheme()
 
-// Anchor CTAs to #contact land focus on the Name field once the smooth
-// scroll settles, instead of leaving focus on the section top (F23).
-document.querySelectorAll('a[href="#contact"]').forEach((link) => {
+// Contact CTAs land focus on the Name field once the smooth scroll settles.
+document.querySelectorAll('a[href="#contact"], a[href="#contact-form"]').forEach((link) => {
   link.addEventListener('click', () => {
     const nameField = document.getElementById('name')
     if (!nameField) return
@@ -20,7 +19,7 @@ document.querySelectorAll('a[href="#contact"]').forEach((link) => {
 
 const projectsSection = document.querySelector('#projects')
 const testimonialsSection = document.querySelector('#testimonials')
-const socialFooter = document.querySelector('footer.fixed')
+const socialFooter = document.querySelector('footer')
 
 // Over proof sections (Projects/Testimonials) the Socials exit shrinks to
 // icon-only instead of disappearing, so email/résumé stay reachable.

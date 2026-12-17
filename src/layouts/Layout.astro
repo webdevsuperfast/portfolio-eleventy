@@ -7,8 +7,16 @@ const { title, site, social, hiddenRoutes = [] } = Astro.props
 const pageTitle = title || site.title || 'Rotsen Mark Acob'
 const canonical = new URL(Astro.url.pathname, Astro.site || site.url).href
 const ogImage = new URL('/images/og.jpg', Astro.site || site.url).href
+const serviceNames = [
+  'WordPress website development',
+  'WooCommerce store development',
+  'Web API integration',
+  'WordPress troubleshooting and support',
+  'Lead-generation website support',
+]
 const person = {
   '@type': 'Person',
+  '@id': `${site.url}/#person`,
   name: site.author,
   alternateName: ['RMA', 'FrodoBean'],
   url: `${site.url}/`,
@@ -20,6 +28,7 @@ const person = {
     'https://github.com/webdevsuperfast',
     'https://www.linkedin.com/in/acobrotsen',
     'https://profiles.wordpress.org/frodobean',
+    site.resume || 'https://standardresume.co/r/YRlivh8oXpoft8SgKK2y9',
   ],
   knowsAbout: [
     'WordPress',
@@ -30,17 +39,49 @@ const person = {
     'Web API integration',
     'Lead generation',
   ],
+  mainEntityOfPage: { '@id': `${site.url}/#profilepage` },
 }
 if (site.job_title) person.jobTitle = site.job_title
 if (site.email_address) person.email = site.email_address
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'ProfilePage',
-  name: site.author,
-  url: `${site.url}/`,
-  // Build date (prerendered) — matches sitemap <lastmod>.
-  dateModified: new Date().toISOString().slice(0, 10),
-  mainEntity: person,
+  '@graph': [
+    {
+      '@type': 'ProfilePage',
+      '@id': `${site.url}/#profilepage`,
+      url: `${site.url}/`,
+      name: pageTitle,
+      isPartOf: { '@id': `${site.url}/#website` },
+      mainEntity: { '@id': `${site.url}/#person` },
+      // Build date (prerendered) — matches sitemap <lastmod>.
+      dateModified: new Date().toISOString().slice(0, 10),
+    },
+    person,
+    {
+      '@type': 'WebSite',
+      '@id': `${site.url}/#website`,
+      url: `${site.url}/`,
+      name: site.author,
+      inLanguage: 'en',
+      publisher: { '@id': `${site.url}/#person` },
+    },
+    {
+      '@type': 'Service',
+      '@id': `${site.url}/#services`,
+      name: 'WordPress development, WooCommerce, and web API integration',
+      serviceType: serviceNames,
+      provider: { '@id': `${site.url}/#person` },
+      url: `${site.url}/#about`,
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Services',
+        itemListElement: serviceNames.map((name) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name },
+        })),
+      },
+    },
+  ],
 }
 ---
 <!doctype html>

@@ -1,19 +1,27 @@
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /admin/
 Disallow: /cdn-cgi/
 
-# AI search and citation crawlers: explicitly welcome, same policy as above.
-# (Training use is governed separately by the Content-Signal header in _headers.)
-User-agent: GPTBot
-User-agent: ChatGPT-User
-User-agent: ClaudeBot
-User-agent: anthropic-ai
+# AI search and citation crawlers: explicitly welcome.
+# (Content-Signal is repeated in each group: RFC 9309 group selection means a
+# named crawler ignores the "*" group entirely.)
 User-agent: PerplexityBot
-User-agent: cohere-ai
-User-agent: Meta-ExternalAgent
+User-agent: ChatGPT-User
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /admin/
 Disallow: /cdn-cgi/
+
+# AI training crawlers: blocked. Matches ai-train=no above and in _headers.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: cohere-ai
+User-agent: Meta-ExternalAgent
+User-agent: Google-Extended
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /
 
 Sitemap: https://www.rotsenacob.com/sitemap.xml

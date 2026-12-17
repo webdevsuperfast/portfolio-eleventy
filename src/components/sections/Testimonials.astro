@@ -1,59 +1,95 @@
 ---
-import { Image } from 'astro:assets'
 import SheetHead from '../SheetHead.astro'
 import { sanitize } from '../../lib/sanitize.js'
 
 const { testimonials = [] } = Astro.props
 // Platform-titled records are filtered in src/pages/index.astro so the
 // hero copy count and the rendered figures share one source of truth.
-// Avatar images are decorative (alt="") and may show a platform logo from
-// the source record; attribution is the name/location beside each figure.
+// Attribution is the name/location beside each figure; marks are derived
+// monograms, not third-party logos.
 // Preserve authored (WordPress) order: sorting longest-first opened the
 // sheet with its heaviest wall of text; order on the platform is editorial.
-const curated = [...testimonials]
+const curated = testimonials.map((testimonial) => {
+  const words = (testimonial.title || '?').trim().split(/\s+/)
+  const monogram = words.slice(0, 2).map((word) => word[0]).join('').toUpperCase()
+  const year = testimonial.date ? String(testimonial.date).slice(0, 4) : null
+  return { ...testimonial, monogram, year }
+})
 ---
-<section id="testimonials" data-sheet="A-04" class="relative scroll-mt-28 py-16 sm:py-20 lg:scroll-mt-20">
+<section id="testimonials" data-sheet="A-04" class="relative scroll-mt-28 py-16 sm:py-20 lg:scroll-mt-20" x-data="testimonialRail" @resize.window="sync()">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-    <SheetHead index="A-04" title="Client Testimonials" sub="Clients, in their words.">
+    <SheetHead index="A-04" title="Testimonials" sub="Clients, in their words.">
       <span class="meta">Reviewed</span>
     </SheetHead>
 
     {curated.length > 0 && (
-      <div class="mt-12 grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-        {curated.map((testimonial, i) => (
-          <figure class="flex min-w-0 flex-col">
-            <div class="flex items-start gap-4">
-              <span class="callout mt-1">{i + 1}</span>
-              <blockquote class="min-w-0 wrap-anywhere text-pretty text-lg leading-relaxed">{sanitize(testimonial.content)}</blockquote>
-            </div>
-            <figcaption class="mt-auto flex items-center gap-3 border-t border-dashed border-graphite-800/30 pt-3 dark:border-vellum-100/25">
-              {testimonial.image && (
-                <Image
-                  src={testimonial.image}
-                  width={100}
-                  height={100}
-                  format="webp"
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  decoding="async"
-                  class="testimonial-image h-12 w-12 border border-graphite-800/30 object-cover grayscale dark:border-vellum-100/30"
-                />
-              )}
-              <div class="text-xs">
-                <h3 class="wrap-anywhere font-semibold uppercase tracking-[0.12em]">{testimonial.title}</h3>
-                {testimonial.location && (
-                  <p class="meta mt-0.5 wrap-anywhere">{testimonial.location}</p>
-                )}
-              </div>
-              <span class="mono-note ml-auto">{i + 1}/{curated.length}</span>
-            </figcaption>
-          </figure>
-        ))}
+      <div class="mt-8">
+        <p class="meta mb-3 text-right lg:hidden">Swipe to browse</p>
+        <ol
+          id="testimonial-rail"
+          x-ref="rail"
+          @scroll.passive="sync()"
+          tabindex="0"
+          aria-label="Client testimonials. Scroll horizontally or use the arrow keys to browse."
+          @keydown.left.prevent="page(-1)"
+          @keydown.right.prevent="page(1)"
+          class="rail relative flex snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain pb-2 motion-safe:scroll-smooth focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-prussian-700 dark:focus-visible:outline-prussian-300 lg:gap-10"
+        >
+          {curated.map((testimonial, i) => (
+            <li id={`testimonial-${i + 1}`} class="flex w-full shrink-0 snap-start scroll-mt-32 lg:w-[calc(50%-1.25rem)]">
+              <figure class="flex min-w-0 flex-1 flex-col">
+                <div class="flex items-baseline justify-between gap-4 border-b border-graphite-800/30 pb-3 dark:border-vellum-100/25">
+                  <span class="sheet-index">A-04 / {String(i + 1).padStart(2, '0')}</span>
+                  {testimonial.score != null && (
+                    <span class="meta">{testimonial.score}/5</span>
+                  )}
+                </div>
+                <blockquote class="my-8 max-w-[22ch] text-pretty wrap-anywhere font-sans text-[clamp(2rem,4.4vw,4rem)] font-medium leading-[1.05] tracking-[-0.02em]">{sanitize(testimonial.content)}</blockquote>
+                <figcaption class="mt-auto flex items-center gap-3 border-t border-dashed border-graphite-800/30 pt-4 dark:border-vellum-100/25">
+                  <span class="callout size-12 font-semibold" aria-hidden="true">{testimonial.monogram}</span>
+                  <div class="min-w-0 text-xs">
+                    <h3 class="wrap-anywhere font-semibold uppercase tracking-[0.12em]">{testimonial.title}</h3>
+                    <p class="meta mt-0.5 wrap-anywhere">{[testimonial.location, testimonial.year].filter(Boolean).join(' · ')}</p>
+                  </div>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ol>
+
+        <div class="mt-2 flex items-center gap-4">
+          <div class="h-px flex-1 bg-graphite-800/15 dark:bg-vellum-100/15" aria-hidden="true">
+            <div class="h-px origin-left bg-stamp-500 transition-transform duration-300" x-bind:style="'transform: scaleX(' + progress + ')'"></div>
+          </div>
+          <span class="mono-note shrink-0 text-sm font-semibold tabular-nums" x-text="counter"></span>
+          <span class="sr-only" aria-live="polite" x-text="announced"></span>
+          <div class="flex gap-1">
+            <button
+              type="button"
+              @click="page(-1)"
+              x-bind:disabled="atStart"
+              aria-label="Previous testimonials"
+              aria-controls="testimonial-rail"
+              class="flex size-11 items-center justify-center border border-graphite-800/40 transition-colors hover:bg-graphite-800 hover:text-vellum-100 disabled:cursor-not-allowed disabled:opacity-35 dark:border-vellum-100/30 dark:hover:bg-vellum-100 dark:hover:text-graphite-900"
+            >
+              <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+            </button>
+            <button
+              type="button"
+              @click="page(1)"
+              x-bind:disabled="atEnd"
+              aria-label="Next testimonials"
+              aria-controls="testimonial-rail"
+              class="flex size-11 items-center justify-center border border-graphite-800/40 transition-colors hover:bg-graphite-800 hover:text-vellum-100 disabled:cursor-not-allowed disabled:opacity-35 dark:border-vellum-100/30 dark:hover:bg-vellum-100 dark:hover:text-graphite-900"
+            >
+              <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+            </button>
+          </div>
+        </div>
       </div>
     )}
 
-    <div class="mt-16 flex flex-wrap items-center justify-between gap-6 border-t border-graphite-800/25 pt-6 dark:border-vellum-100/20">
+    <div class="mt-16 flex flex-wrap items-center justify-between gap-6 border-t border-graphite-800/25 pt-6 lg:pr-52 dark:border-vellum-100/20">
       <p class="meta max-w-xs">Remarks recorded from clients at handover.</p>
       <a href="#contact" class="btn">Request a Free Consultation</a>
     </div>

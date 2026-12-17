@@ -114,6 +114,18 @@
   @apply relative border border-graphite-800/20 bg-vellum-50 dark:border-vellum-100/15 dark:bg-graphite-900;
 }
 
+.record-disclosure > summary {
+  list-style: none;
+}
+
+.record-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.record-disclosure[open] .record-disclosure-mark {
+  transform: rotate(45deg);
+}
+
 @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
   .timeline-sheet {
     position: sticky;

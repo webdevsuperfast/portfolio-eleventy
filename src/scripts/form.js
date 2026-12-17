@@ -12,12 +12,29 @@ if (form && status && button) {
     return link ? link.getAttribute('href').replace('mailto:', '') : null
   }
 
+  const infoClasses = ['text-graphite-500', 'dark:text-vellum-300']
+  const errorClasses = ['text-stamp-500', 'dark:text-stamp-300']
+  const setStatusKind = (kind) => {
+    status.dataset.state = kind
+    status.setAttribute('role', kind === 'error' ? 'alert' : 'status')
+    status.classList.remove(...(kind === 'info' ? errorClasses : infoClasses))
+    status.classList.add(...(kind === 'info' ? infoClasses : errorClasses))
+  }
+  const setInfo = (message) => {
+    setStatusKind('info')
+    status.textContent = message
+  }
   const showError = (message) => {
+    setStatusKind('error')
     const email = fallbackEmail()
     status.textContent = email
       ? `${message} You can also email me at ${email}.`
       : message
   }
+  const mailtoFallbackPanel = document.querySelector('#mailto-fallback')
+  const copyEmailButton = document.querySelector('#copy-email')
+  const copyStatus = document.querySelector('#copy-status')
+  const revealMailtoFallback = () => mailtoFallbackPanel?.classList.remove('hidden')
 
   const DRAFT_KEY = 'rotsen-contact-draft-v1';
   const DRAFT_FIELDS = ['name', 'email', 'website', 'services', 'budget', 'timeline', 'message'];
@@ -85,6 +102,13 @@ if (form && status && button) {
     const field = form.elements.namedItem(name);
     if (!field || !field.id) return null;
     let message = '';
+    if (name === 'website') {
+      const raw = field.value.trim();
+      if (raw && !/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) {
+        // type=url requires a scheme; the field still accepts bare domains.
+        field.value = `https://${raw}`;
+      }
+    }
     if (!field.checkValidity()) {
       message = fieldMessage(name, field);
     } else if (name === 'website' && field.value.trim()) {
@@ -212,7 +236,9 @@ if (form && status && button) {
       if (field) clearFieldError(field);
     }
     status.textContent = '';
+    if (copyStatus) copyStatus.textContent = '';
     mailtoFallback?.classList.add('hidden');
+    mailtoFallbackPanel?.classList.add('hidden');
     success?.classList.add('hidden');
     form.classList.remove('hidden');
     form.elements.namedItem('name')?.focus();
@@ -246,17 +272,28 @@ if (form && status && button) {
     return mailtoFallback.href
   }
 
+  copyEmailButton?.addEventListener('click', async () => {
+    const email = fallbackEmail()
+    if (!email || !copyStatus) return
+    try {
+      await navigator.clipboard.writeText(email)
+      copyStatus.textContent = 'Email address copied.'
+    } catch (error) {
+      copyStatus.textContent = `Copy unavailable — the address is ${email}.`
+    }
+  })
+
   mailtoFallback?.addEventListener('click', (event) => {
     if (!form.querySelector('.cf-turnstile')) {
       const firstInvalid = validateForm();
       if (firstInvalid) {
         event.preventDefault();
-        status.textContent =
-          'Please complete the highlighted fields, then email your request.';
+        showError('Please complete the highlighted fields, then email your request.');
         firstInvalid.focus();
         return;
       }
-      status.textContent = '';
+      setInfo('Opening your mail app…');
+      revealMailtoFallback();
     }
     buildMailto();
   })
@@ -269,14 +306,15 @@ if (form && status && button) {
 
     const firstInvalid = validateForm();
     if (firstInvalid) {
-      status.textContent =
-        'Please correct the highlighted fields and try again.';
+      showError('Please correct the highlighted fields and try again.');
       firstInvalid.focus();
       return;
     }
 
     if (mailtoPrimary) {
       const href = buildMailto()
+      setInfo('Opening your mail app…');
+      revealMailtoFallback();
       if (href) window.location.href = href
       return
     }
@@ -374,8 +412,7 @@ if (form && status && button) {
         success.classList.remove('hidden')
         success.focus({ preventScroll: true })
       } else {
-          status.textContent =
-            'Consultation request sent. I will reply within 1-2 business days to arrange your free 30-minute consultation call.'
+          setInfo('Consultation request sent. I will reply within 1-2 business days to arrange your free 30-minute consultation call.')
       }
     } catch (error) {
       showError(

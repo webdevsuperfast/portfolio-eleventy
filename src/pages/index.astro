@@ -28,11 +28,14 @@ const hasPortfolio = portfolio.length > 0
 const hasProjects = projects.length > 0
 const hasEmployment = employment.length > 0
 // Presentation curation lives here so every consumer (hero copy count,
-// rendered figures) agrees: records titled for a platform (e.g. Upwork)
-// never render. Remaining figures may still carry a platform logo in
-// their avatar image — that is provenance in the source record, not a
-// platform-titled testimonial; the count claim follows this filter.
-const visibleTestimonials = (testimonials ?? []).filter((t) => !/upwork/i.test(t.title || ''))
+// rendered figures) agrees: platform-titled records (e.g. Upwork) and
+// WordPress.org plugin/theme reviews (no client location) never render.
+// Figure marks are monograms derived from the client name.
+const visibleTestimonials = (testimonials ?? []).filter((t) => {
+  const isPlatformRecord = /upwork/i.test(t.title || '')
+  const hasClientLocation = String(t.location ?? '').trim().length > 0
+  return !isPlatformRecord && hasClientLocation
+})
 const hasTestimonials = visibleTestimonials.length > 0
 const hiddenRoutes = [
   ...(!hasPortfolio ? ['portfolio'] : []),
@@ -47,7 +50,7 @@ const sheetCount =
   <About site={site} portfolio={portfolio} sheetCount={sheetCount} testimonialCount={visibleTestimonials.length} hiddenRoutes={hiddenRoutes} />
   {hasPortfolio && <Portfolio portfolio={portfolio} category={category} />}
   {hasProjects && <Projects projects={projects} />}
-  {hasEmployment && <Employment employment={employment} />}
+  {hasEmployment && <Employment employment={employment} site={site} />}
   {hasTestimonials && <Testimonials testimonials={visibleTestimonials} />}
   <Contact site={site} />
 </Layout>
