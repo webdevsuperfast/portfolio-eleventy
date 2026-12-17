@@ -227,7 +227,7 @@ await Promise.all(
               : 'Not listed'
 
             return (
-              <article
+              <div
                 x-cloak
                 x-show={`active === ${i}`}
                 x-transition:enter="featured-animate transition duration-500 ease-out"
@@ -269,7 +269,7 @@ await Promise.all(
                     </a>
                   )}
                 </div>
-              </article>
+              </div>
             )
           })}
         </div>
