@@ -255,7 +255,7 @@ if (form && status && button) {
     const email = fallbackEmail()
     if (!email || !mailtoFallback) return null
     const value = (name) => (form.elements.namedItem(name)?.value ?? '').trim()
-    const service = value('services') || 'Consultation request'
+    const service = value('services') || 'Project inquiry'
     const lines = [
       `Name: ${value('name')}`,
       `Email: ${value('email')}`,
@@ -267,7 +267,7 @@ if (form && status && button) {
       value('message'),
     ].filter(Boolean)
     mailtoFallback.href = `mailto:${email}?subject=${encodeURIComponent(
-      `Consultation request - ${service}`
+      `Project inquiry - ${service}`
     )}&body=${encodeURIComponent(lines.join('\n'))}`
     return mailtoFallback.href
   }
@@ -412,7 +412,7 @@ if (form && status && button) {
         success.classList.remove('hidden')
         success.focus({ preventScroll: true })
       } else {
-          setInfo('Consultation request sent. I will reply within 1-2 business days to arrange your free 30-minute consultation call.')
+          setInfo('Project inquiry sent. I will reply by email within 1-2 business days.')
       }
     } catch (error) {
       showError(

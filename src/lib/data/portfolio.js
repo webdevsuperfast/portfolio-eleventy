@@ -19,6 +19,9 @@ async function requestPortfolio() {
           clientInformation {
             clientName
             clientWebsite
+            technologies {
+              technology
+            }
           }
           featuredImage {
             node {
@@ -30,6 +33,7 @@ async function requestPortfolio() {
           id
           content
           title
+          excerpt
           slug
           databaseId
         }
@@ -67,6 +71,7 @@ async function requestPortfolio() {
         title: item.title,
         slug: item.slug,
         content: item.content,
+        excerpt: item.excerpt,
         thumbnail: thumbnail,
         featuredImage:
           item.featuredImage &&
@@ -83,6 +88,9 @@ async function requestPortfolio() {
         category: categories,
         clientName: item.clientInformation?.clientName,
         clientWebsite: item.clientInformation?.clientWebsite,
+        technologies: (item.clientInformation?.technologies || [])
+          .map((entry) => entry.technology)
+          .filter(Boolean),
         dataGroups: categoriesData,
       })
     }

@@ -48,9 +48,10 @@ const sheetCount =
 ---
 <Layout title="Rotsen Mark Acob | WordPress Developer & Web Designer" site={site} social={social} hiddenRoutes={hiddenRoutes}>
   <About site={site} portfolio={portfolio} sheetCount={sheetCount} testimonialCount={visibleTestimonials.length} hiddenRoutes={hiddenRoutes} />
-  {hasPortfolio && <Portfolio portfolio={portfolio} category={category} />}
+  {hasPortfolio && <Portfolio portfolio={portfolio} category={category} site={site} />}
+
   {hasProjects && <Projects projects={projects} />}
   {hasEmployment && <Employment employment={employment} site={site} />}
   {hasTestimonials && <Testimonials testimonials={visibleTestimonials} />}
-  <Contact site={site} />
+  <Contact site={site} social={social} />
 </Layout>

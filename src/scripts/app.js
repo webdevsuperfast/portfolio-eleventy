@@ -4,27 +4,34 @@ import { initTheme } from './theme.js'
 initTheme()
 
 // Contact CTAs land focus on the Name field once the smooth scroll settles.
-document.querySelectorAll('a[href="#contact"], a[href="#contact-form"]').forEach((link) => {
-  link.addEventListener('click', () => {
-    const nameField = document.getElementById('name')
-    if (!nameField) return
-    const focusName = () => nameField.focus({ preventScroll: true })
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setTimeout(focusName, 350)
-    } else {
-      setTimeout(focusName, 900)
-    }
+document
+  .querySelectorAll('a[href="#contact"], a[href="#contact-form"]')
+  .forEach((link) => {
+    link.addEventListener('click', () => {
+      const nameField = document.getElementById('name')
+      if (!nameField) return
+      const focusName = () => nameField.focus({ preventScroll: true })
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setTimeout(focusName, 350)
+      } else {
+        setTimeout(focusName, 900)
+      }
+    })
   })
-})
 
+const portfolioSection = document.querySelector('#portfolio')
 const projectsSection = document.querySelector('#projects')
 const testimonialsSection = document.querySelector('#testimonials')
 const socialFooter = document.querySelector('footer')
 
-// Over proof sections (Projects/Testimonials) the Socials exit shrinks to
-// icon-only instead of disappearing, so email/résumé stay reachable.
-// (Earlier behaviour hid it entirely there — F12.)
-if ((projectsSection || testimonialsSection) && socialFooter && 'IntersectionObserver' in window) {
+// Over proof sections (Portfolio/Projects/Testimonials) the Socials exit
+// shrinks to icon-only instead of disappearing, so email/résumé stay
+// reachable. (Earlier behaviour hid it entirely there — F12.)
+if (
+  (portfolioSection || projectsSection || testimonialsSection) &&
+  socialFooter &&
+  'IntersectionObserver' in window
+) {
   const obscured = new Set()
   const observer = new IntersectionObserver(
     (entries) => {
@@ -37,6 +44,7 @@ if ((projectsSection || testimonialsSection) && socialFooter && 'IntersectionObs
     { threshold: 0.1 }
   )
 
+  if (portfolioSection) observer.observe(portfolioSection)
   if (projectsSection) observer.observe(projectsSection)
   if (testimonialsSection) observer.observe(testimonialsSection)
 }
@@ -61,7 +69,9 @@ if (sheets.length) {
     const hash = '#' + current.id
     if (hash !== activeSheet) {
       activeSheet = hash
-      window.dispatchEvent(new CustomEvent('sheet:change', { detail: { hash } }))
+      window.dispatchEvent(
+        new CustomEvent('sheet:change', { detail: { hash } })
+      )
     }
   }
 
@@ -93,7 +103,9 @@ if (backToTop) {
   window.addEventListener('scroll', toggleBackToTop, { passive: true })
   backToTop.addEventListener('click', (event) => {
     event.preventDefault()
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
     const brand = document.querySelector('header a[href="#about"]')
     setTimeout(() => brand?.focus({ preventScroll: true }), reduced ? 80 : 900)

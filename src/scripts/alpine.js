@@ -50,9 +50,16 @@ try {
       label: 'All projects',
       shown: 0,
       total: 0,
-      featured: 0,
+      active: 0,
+      featuredTotal: 0,
+      featuredTitles: [],
+      featuredProgress: 0,
+      featuredAnnounced: '',
+      featuredAnnounceTimer: null,
+      atStart: true,
+      atEnd: false,
+      touchStartX: null,
       showAll: false,
-      open: false,
       applyFilter(filter, label) {
         if (!filter) return
         this.value = filter
@@ -61,23 +68,25 @@ try {
           document.querySelectorAll('#portfolio .plate')
         )
         this.total = plates.length
-        this.featured = plates.filter(
-          (plate) => plate.dataset.featured === 'true'
-        ).length
         this.shown =
           filter === 'all'
-            ? this.showAll
-              ? this.total
-              : this.featured
+            ? this.total
             : plates.filter((plate) =>
                 (plate.dataset.groups || '')
                   .split(',')
                   .filter(Boolean)
                   .includes(filter)
               ).length
+
+        // The archive is the only place filters live, so opening it is
+        // part of applying a filter, including a deep-linked one.
         window.dispatchEvent(
           new CustomEvent('portfolio:filter', { detail: { filter } })
         )
+        window.dispatchEvent(
+          new CustomEvent('portfolio:expand', { detail: { all: this.showAll } })
+        )
+
         // Deep link (F6): keep ?filter= shareable without a page jump.
         if (filter === 'all') {
           const url = new URL(window.location.href)
@@ -90,65 +99,109 @@ try {
         }
       },
       init() {
+        const slides = Array.from(
+          document.querySelectorAll('#portfolio [data-featured-slide]')
+        )
+        this.featuredTotal = slides.length
+        this.featuredTitles = slides.map((slide) => slide.dataset.title || '')
+        this.syncFeatured()
+
         const plates = Array.from(
           document.querySelectorAll('#portfolio .plate')
         )
         this.total = plates.length
-        this.featured = plates.filter(
-          (plate) => plate.dataset.featured === 'true'
-        ).length
-        this.shown = this.featured
-        // Deep link (F6): ?filter=design on load applies that tab.
-        // Only a rendered tab button counts, so an unknown slug stays on
-        // All instead of landing on an unlabelled grid.
+        this.shown = this.total
+
+        // Deep link (F6): ?filter=design on load opens the index and
+        // applies that tab. An unknown slug stays on All.
         const wanted = new URLSearchParams(window.location.search).get('filter')
         if (wanted && wanted !== 'all') {
           const btn = document.querySelector(
             `#portfolio [data-filter="${CSS.escape(wanted)}"]`
           )
           if (btn) {
-            this.$nextTick(() =>
+            this.$nextTick(() => {
+              this.showAll = true
               this.applyFilter(wanted, btn.dataset.label || wanted)
-            )
+            })
             return
           }
         }
+
         window.addEventListener('popstate', () => {
           const f = new URLSearchParams(window.location.search).get('filter')
           // Fragment navigation does not change the filter state; avoid a redundant Flip.
           if (f === this.value || (!f && this.value === 'all')) return
-          const plates = Array.from(
-            document.querySelectorAll('#portfolio .plate')
+          const btn =
+            f && f !== 'all'
+              ? document.querySelector(
+                  `#portfolio [data-filter="${CSS.escape(f)}"]`
+                )
+              : null
+          if (f && f !== 'all' && !btn) return
+          this.showAll = true
+          this.applyFilter(
+            f && f !== 'all' ? f : 'all',
+            btn?.dataset.label || 'All projects'
           )
-          const groups = new Set(
-            plates.flatMap((p) =>
-              (p.dataset.groups || '').split(',').filter(Boolean)
-            )
-          )
-          if (!f || f === 'all' || !groups.has(f)) {
-            this.applyFilter('all', 'All projects')
-            return
-          }
-          const btn = document.querySelector(
-            `#portfolio [data-filter="${CSS.escape(f)}"]`
-          )
-          this.applyFilter(f, btn?.dataset.label || f)
         })
       },
-      toggleAll() {
-        this.showAll = !this.showAll
-        if (this.value === 'all') {
-          this.shown = this.showAll ? this.total : this.featured
+      // The featured sheet uses the same progress line, counter and
+      // bounded arrow controls as the project and testimonial rails.
+      syncFeatured() {
+        this.featuredProgress =
+          this.featuredTotal > 0 ? (this.active + 1) / this.featuredTotal : 0
+        this.atStart = this.active === 0
+        this.atEnd = this.active === this.featuredTotal - 1
+        this.announceFeatured()
+      },
+      announceFeatured() {
+        const title = this.featuredTitles[this.active]
+        const message = title
+          ? `Featured project ${this.active + 1} of ${this.featuredTotal}: ${title}`
+          : ''
+        if (!message || message === this.featuredAnnounced) return
+        clearTimeout(this.featuredAnnounceTimer)
+        this.featuredAnnounceTimer = setTimeout(() => {
+          this.featuredAnnounced = message
+        }, 600)
+      },
+      goTo(index) {
+        if (!this.featuredTotal) return
+        this.active = Math.max(0, Math.min(this.featuredTotal - 1, index))
+        this.syncFeatured()
+      },
+      prev() {
+        this.goTo(this.active - 1)
+      },
+      next() {
+        this.goTo(this.active + 1)
+      },
+      swipe(e) {
+        if (this.touchStartX == null || !e.changedTouches?.length) return
+        const distance = e.changedTouches[0].clientX - this.touchStartX
+        if (Math.abs(distance) > 40)
+          this.goTo(this.active + (distance < 0 ? 1 : -1))
+        this.touchStartX = null
+      },
+      toggleArchive() {
+        if (this.showAll) {
+          this.showAll = false
+          this.applyFilter('all', 'All projects')
+          return
         }
+        this.showAll = true
         window.dispatchEvent(
-          new CustomEvent('portfolio:expand', { detail: { all: this.showAll } })
+          new CustomEvent('portfolio:expand', { detail: { all: true } })
         )
       },
-      closeFilters() {
-        if (!this.open) return
-        this.open = false
-        this.$refs.filterButton?.focus()
+      closeArchive() {
+        if (!this.showAll) return
+        this.showAll = false
+        this.applyFilter('all', 'All projects')
+        this.$refs.archiveButton?.focus()
       },
+
       clicked(e) {
         const filter = e.currentTarget?.dataset?.filter
         if (!filter) {
@@ -156,10 +209,6 @@ try {
           return
         }
         this.applyFilter(filter, e.currentTarget?.dataset?.label || filter)
-        if (window.matchMedia('(max-width: 1023px)').matches) {
-          this.open = false
-          this.$nextTick(() => this.$refs.filterButton?.focus())
-        }
       },
     }))
     Alpine.data('projectRail', () => ({

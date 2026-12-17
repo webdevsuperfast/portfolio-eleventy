@@ -19,12 +19,11 @@ function applyTheme(isDark, { persist = false } = {}) {
     themeSwitch.checked = isDark
     themeSwitch.setAttribute('aria-checked', String(isDark))
   }
+  const themeColor = isDark ? '#141413' : '#f4f0e6'
   document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
-    const media = meta.getAttribute('media') || ''
-    const matches =
-      media.includes('prefers-color-scheme: dark') === isDark || !media
-    if (matches) meta.setAttribute('content', isDark ? '#141413' : '#f4f0e6')
+    meta.setAttribute('content', themeColor)
   })
+
   if (persist) {
     try {
       localStorage.theme = isDark ? 'dark' : 'light'
@@ -33,7 +32,9 @@ function applyTheme(isDark, { persist = false } = {}) {
 }
 
 function toggleTheme() {
-  applyTheme(!document.documentElement.classList.contains('dark'), { persist: true })
+  applyTheme(!document.documentElement.classList.contains('dark'), {
+    persist: true,
+  })
 }
 
 function followSystemTheme(event) {
