@@ -13,6 +13,7 @@ async function requestEmployment() {
         nodes {
           databaseId
           title
+          excerpt
           slug
           experienceDetails {
             experienceCompany
@@ -52,6 +53,7 @@ async function requestEmployment() {
       return {
         id: item.databaseId,
         title: item.title,
+        excerpt: item.excerpt,
         slug: item.slug,
         company: details.experienceCompany || item.title,
         position: details.experiencePosition,

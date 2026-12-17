@@ -3,10 +3,11 @@ import { Image, getImage } from 'astro:assets'
 import SheetHead from '../SheetHead.astro'
 import { sanitize, truncate } from '../../lib/sanitize.js'
 
-const { portfolio = [], category = [] } = Astro.props
+const { portfolio = [], category = [], site } = Astro.props
 
-// Honest filter sizes: a near-full category (WordPress 23/24) reads as a
-// fact, not a broken control, when its count sits on the tab.
+// Honest counts: `all` is the reset, and a plate can carry more than
+// one category. Groups may overlap, so subcategory counts need not
+// add up to the total; the index says so below the tabs.
 const filterCounts = { all: portfolio.length }
 for (const item of portfolio) {
   for (const group of (item.dataGroups || '').split(',')) {
@@ -14,155 +15,425 @@ for (const item of portfolio) {
     if (key) filterCounts[key] = (filterCounts[key] || 0) + 1
   }
 }
+// Keep the filter set to three buyer-facing facets: platform and discipline.
+// JAMStack stays in each project's type line, but is not a fourth facet.
+const filterFacets = new Set(['design', 'woocommerce', 'wordpress'])
+const categories = category.filter(
+  (item) => item.filter === 'all' || filterFacets.has(item.filter)
+)
+const categoryNameByFilter = new Map(category.map((item) => [item.filter, item.name]))
 
-const featuredSrcs = await Promise.all(
+// The four featured projects named in the brief, in the requested order.
+const featuredSlugs = [
+  'cyberwrath',
+  'mission-ready-hvac',
+  'mydevhouse',
+  'stag-supply-co-inc',
+]
+const portfolioBySlug = new Map(portfolio.map((item) => [item.slug, item]))
+const featured = featuredSlugs
+  .map((slug) => portfolioBySlug.get(slug))
+  .filter(Boolean)
+
+// Proof-first archive: the featured four lead, then projects with a written
+// story, then projects with a live link, then the remaining work alphabetically.
+const archivePortfolio = portfolio
+  .map((item, index) => {
+    const featuredIndex = featuredSlugs.indexOf(item.slug)
+    const bucket =
+      featuredIndex !== -1
+        ? 0
+        : sanitize(item.content).trim()
+          ? 1
+          : item.clientWebsite
+            ? 2
+            : 3
+    return { item, index, bucket, featuredIndex }
+  })
+  .sort((a, b) => {
+    if (a.bucket !== b.bucket) return a.bucket - b.bucket
+    if (a.bucket === 0) return a.featuredIndex - b.featuredIndex
+    if (a.item.title !== b.item.title) return a.item.title.localeCompare(b.item.title)
+    return a.index - b.index
+  })
+  .map((entry) => entry.item)
+
+function relationshipFor(item) {
+  if (!item.clientName) return 'Client not listed'
+  return item.clientName === item.title
+    ? 'Direct project'
+    : `Via ${item.clientName}`
+}
+
+const baseRole = 'Web developer'
+
+function scopeFor(item) {
+  return (item.dataGroups || '')
+    .split(',')
+    .map((filter) => categoryNameByFilter.get(filter.trim()))
+    .filter(Boolean)
+    .join(' · ')
+}
+
+const optimizedImages = new Map()
+await Promise.all(
   portfolio.map(async (item) => {
-    if (!item.featuredImage) return ''
+    if (!item.featuredImage) {
+      optimizedImages.set(item.slug, '')
+      return
+    }
     try {
       const optimized = await getImage({
         src: item.featuredImage,
         format: 'webp',
         inferSize: true,
       })
-      return optimized.src
+      optimizedImages.set(item.slug, optimized.src)
     } catch {
-      return item.featuredImage
+      optimizedImages.set(item.slug, item.featuredImage)
     }
   })
 )
 ---
-<section id="portfolio" data-sheet="A-01" class="relative scroll-mt-16 py-16 sm:py-20 lg:scroll-mt-20">
+
+<section id="portfolio" data-sheet="A-01" class="relative scroll-mt-28 py-16 sm:py-20 lg:scroll-mt-20">
   <div
     class="container relative mx-auto px-4 sm:px-6 lg:px-8"
     x-data="filterPortfolio"
-    @click.away="open = false"
-    @keydown.escape="closeFilters()"
+    @keydown.escape="closeArchive()"
   >
     <SheetHead index="A-01" title="Selected Work">
-      <button
-        x-ref="filterButton"
-        x-on:click="open = !open; if (open) $nextTick(() => $refs.filterPanel?.querySelector('button')?.focus())"
-        x-bind:aria-expanded="open"
-        aria-controls="portfolio-filters"
-        class="flex min-h-11 items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] lg:hidden"
-      >
-        <span x-text="open ? 'Close filters' : (value === 'all' ? 'Filter index' : 'Filter: ' + label)">Filter index</span>
-        <span class="relative flex size-9 items-center justify-center border border-graphite-800/40 dark:border-vellum-100/40">
-          <span class="absolute h-px w-4 bg-current"></span>
-          <span class="absolute h-4 w-px bg-current transition-transform" x-bind:class="open ? 'rotate-90' : ''"></span>
-        </span>
-      </button>
-
-      <span class="meta hidden lg:ml-auto lg:inline">Filter by category</span>
-      <div
-        id="portfolio-filters"
-        x-ref="filterPanel"
-        x-cloak
-        x-bind:class="open ? 'flex' : 'hidden lg:flex'"
-        class="z-20 w-full flex-col gap-1 border border-graphite-800/30 bg-vellum-100 p-3 uppercase dark:border-vellum-100/25 dark:bg-graphite-950 lg:w-auto lg:flex-row lg:flex-wrap lg:items-center lg:gap-2 lg:border-0 lg:bg-transparent lg:p-0 dark:lg:bg-transparent"
-      >
-        {category.map((item, i) => (
+      <div class="flex flex-wrap items-center gap-2 lg:ml-auto lg:justify-end" role="group" aria-label="Featured project controls">
+        <div class="flex flex-wrap gap-1" role="group" aria-label="Choose featured project">
+          {featured.map((item, i) => (
+            <button
+              type="button"
+              @click={`goTo(${i})`}
+              x-bind:aria-pressed={`active === ${i} ? 'true' : 'false'`}
+              x-bind:class={`active === ${i} ? 'border-graphite-800 bg-graphite-800 text-vellum-100 dark:border-vellum-100 dark:bg-vellum-100 dark:text-graphite-900' : ''`}
+              aria-label={`Show featured project ${i + 1} of ${featured.length}: ${item.title}`}
+              aria-controls="featured-rail"
+              class="flex min-h-11 min-w-11 items-center justify-center border border-graphite-800/40 px-2 font-mono text-xs font-semibold tabular-nums transition-colors hover:bg-graphite-800 hover:text-vellum-100 dark:border-vellum-100/30 dark:hover:bg-vellum-100 dark:hover:text-graphite-900"
+            >{String(i + 1).padStart(2, '0')}</button>
+          ))}
+        </div>
+        <div class="flex gap-1">
           <button
             type="button"
-            @click="clicked($event)"
-            x-bind:aria-pressed={`value === '${item.filter}' ? 'true' : 'false'`}
-            x-bind:class={`value === '${item.filter}' ? 'border-graphite-800 bg-graphite-800 text-vellum-100 dark:border-vellum-100 dark:bg-vellum-100 dark:text-graphite-900' : ''`}
-            class="tab flex cursor-pointer items-baseline justify-between gap-4 px-3 py-2 text-left lg:justify-start"
-            data-filter={item.filter}
-            data-label={item.name}
+            @click="prev()"
+            x-bind:disabled="atStart"
+            aria-label="Previous featured project"
+            aria-controls="featured-rail"
+            class="flex size-11 items-center justify-center border border-graphite-800/40 transition-colors hover:bg-graphite-800 hover:text-vellum-100 disabled:cursor-not-allowed disabled:opacity-35 dark:border-vellum-100/30 dark:hover:bg-vellum-100 dark:hover:text-graphite-900"
           >
-            <span class="mono-note">{i + 1}</span>
-            {item.name}
-            <span class="mono-note">· {filterCounts[item.filter] ?? 0}</span>
+            <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
           </button>
-        ))}
+          <button
+            type="button"
+            @click="next()"
+            x-bind:disabled="atEnd"
+            aria-label="Next featured project"
+            aria-controls="featured-rail"
+            class="flex size-11 items-center justify-center border border-graphite-800/40 transition-colors hover:bg-graphite-800 hover:text-vellum-100 disabled:cursor-not-allowed disabled:opacity-35 dark:border-vellum-100/30 dark:hover:bg-vellum-100 dark:hover:text-graphite-900"
+          >
+            <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+          </button>
+        </div>
       </div>
     </SheetHead>
 
     <div class="mt-4 flex flex-wrap items-baseline justify-between gap-3">
-      <p class="meta">
-        Client commissions —{' '}
-        <span aria-live="polite" x-text="'Showing ' + shown + ' of ' + total + ' projects'">Showing {portfolio.length} of {portfolio.length} projects</span>
-        {' '}/ {category.filter((c) => c.filter !== 'all').length} categories
+      <p class="max-w-[65ch] text-sm leading-relaxed text-graphite-600 dark:text-vellum-200">
+        Featured projects: {String(featured.length).padStart(2, '0')} of {portfolio.length}. One at a time; open the full list below. Select an image to view it full size.
       </p>
+      <p class="text-sm text-graphite-600 dark:text-vellum-200 lg:hidden">Swipe to browse</p>
     </div>
 
-    <div class="collections mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {portfolio.map((item, i) => {
-        const thumbnailAlt = (item.imageAlt || '').trim()
-        const proof = truncate(sanitize(item.content), 140)
-        const clientSuffix = item.clientName ? `, ${item.clientName}` : ''
-        const titleAttr = item.clientName ? `${item.title} - ${item.clientName} (${item.category || 'Project'})` : item.title
-        // Only a real client URL is a destination. WP post permalinks
-        // (cdn origin) redirect to the homepage — never use them here;
-        // without a client site the card opens the local lightbox image.
-        const destination = item.clientWebsite || null
-        return (
-          <figure data-groups={item.dataGroups} class={`plate portfolio group min-w-0 ${item.category || ''}`}>
-            <a
-              data-gall
-              aria-label={destination ? `Visit ${item.title}${clientSuffix}` : `View full-size image of ${item.title}${clientSuffix}`}
-              title={titleAttr}
-              data-vbtype=""
-              href={destination || featuredSrcs[i]}
-              target={item.clientWebsite ? '_blank' : undefined}
-              rel={item.clientWebsite ? 'noopener noreferrer' : undefined}
-              class={`${destination ? '' : 'portfolio-link '}absolute inset-0 z-10 block`}
-            ></a>
-            <div class="flex items-center justify-between gap-3 border-b border-graphite-800/20 px-3 py-2 dark:border-vellum-100/15">
-              <span class="callout">{i + 1}</span>
-              <span class="meta truncate">{item.category}</span>
+    <div
+      id="featured-rail"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Featured projects"
+      tabindex="0"
+      @keydown.left.prevent="prev()"
+      @keydown.right.prevent="next()"
+      @touchstart.passive="touchStartX = $event.changedTouches[0].clientX"
+      @touchend.passive="swipe($event)"
+      class="featured-sheet mt-6"
+    >
+      <div class="h-px bg-graphite-800/15 dark:bg-vellum-100/15" aria-hidden="true">
+        <div class="h-px origin-left bg-stamp-500 transition-transform duration-300" x-bind:style="'transform: scaleX(' + featuredProgress + ')'"></div>
+      </div>
+      <div class="sr-only" aria-live="polite" x-text="featuredAnnounced"></div>
+
+      <div class="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
+        <div class="relative aspect-[4/3] overflow-hidden sm:aspect-[16/10] lg:aspect-auto lg:min-h-[31rem]">
+          {featured.map((item, i) => (
+            <div
+              x-cloak
+              data-featured-slide
+              data-title={item.title}
+              x-show={`active === ${i}`}
+              x-transition:enter="featured-animate transition duration-500 ease-out"
+              x-transition:enter-start="opacity-0 translate-x-6"
+              x-transition:enter-end="opacity-100 translate-x-0"
+              x-transition:leave="featured-animate absolute inset-0 transition duration-200 ease-in"
+              x-transition:leave-start="opacity-100"
+              x-transition:leave-end="opacity-0 -translate-x-3"
+              class="featured-animate absolute inset-0"
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${featured.length}: ${item.title}`}
+            >
+              <a
+                data-gall="featured"
+                data-vbtype=""
+                aria-label={`View full-size image of ${item.title}`}
+                href={optimizedImages.get(item.slug) || item.featuredImage}
+                class="portfolio-link group relative block h-full w-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-prussian-700 dark:focus-visible:outline-prussian-300"
+              >
+                <span class="sr-only">Enlarge image</span>
+                {item.featuredPortfolio && (
+                  <Image
+                    src={item.featuredPortfolio}
+                    width={1200}
+                    height={900}
+                    format="webp"
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    alt=""
+                    aria-hidden="true"
+                    class="h-full w-full object-cover object-top transition-[filter] duration-200 dark:brightness-[0.86] group-hover:brightness-100 group-focus-visible:brightness-100"
+                  />
+                )}
+                <span
+                  class="pointer-events-none absolute bottom-3 right-3 z-10 flex items-center gap-2 border border-vellum-100/70 bg-graphite-950/80 px-2.5 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-vellum-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100"
+                  aria-hidden="true"
+                >
+                  Open image
+                  <svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" /></svg>
+                </span>
+              </a>
             </div>
-            <div class="relative overflow-hidden border-b border-graphite-800/20 dark:border-vellum-100/15">
-              {item.thumbnail && (
-                <Image
-                  src={item.thumbnail}
-                  width={445}
-                  height={330}
-                  format="webp"
-                  loading="lazy"
-                  decoding="async"
-                  alt={thumbnailAlt || `Preview of the ${item.title} project${clientSuffix}`}
-                  class="mb-0 aspect-[445/330] h-auto w-full object-cover saturate-[0.8] transition-[filter] duration-500 group-focus-within:grayscale-0 [@media(hover:hover)]:grayscale [@media(hover:hover)]:group-hover:grayscale-0"
-                />
-              )}
-            </div>
-            <figcaption class="px-3 py-4">
-              <h3 class="wrap-anywhere text-lg font-semibold leading-snug">{item.title}</h3>
-              {item.clientName && <p class="meta mt-1.5 wrap-anywhere">Client / {item.clientName}</p>}
-              {proof && (
-                <p class="mt-2 wrap-anywhere text-pretty text-sm leading-relaxed text-graphite-500 dark:text-vellum-300">{proof}</p>
-              )}
-              {item.clientWebsite && (
-                <a
-                  href={item.clientWebsite}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="relative z-20 -mx-2 mt-3 inline-flex min-h-11 items-center gap-2 px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] underline underline-offset-4 hover:text-stamp-500"
-                >Visit website <svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" /></svg></a>
-              )}
-              {destination && (
-                <a
-                  data-gall
-                  data-vbtype=""
-                  href={featuredSrcs[i]}
-                  aria-label={`View full-size image of ${item.title}${clientSuffix}`}
-                  title={titleAttr}
-                  class="portfolio-link relative z-20 -mx-2 inline-flex min-h-11 items-center gap-2 px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] underline underline-offset-4 hover:text-stamp-500"
-                >Enlarge <span aria-hidden="true">+</span></a>
-              )}
-            </figcaption>
-          </figure>
-        )
-      })}
-      <p
-        id="portfolio-empty"
-        class={`${portfolio.length ? 'hidden' : ''} col-span-full border border-dashed border-graphite-800/30 py-10 text-center meta dark:border-vellum-100/25`}
-        role="status"
+          ))}
+        </div>
+
+        <div class="relative flex min-h-[28rem]">
+          {featured.map((item, i) => {
+            const relationship = relationshipFor(item)
+            const scope = scopeFor(item) || 'Project'
+            const stack = item.technologies?.length
+              ? item.technologies.join(' · ')
+              : 'Not listed'
+
+            return (
+              <article
+                x-cloak
+                x-show={`active === ${i}`}
+                x-transition:enter="featured-animate transition duration-500 ease-out"
+                x-transition:enter-start="opacity-0 translate-x-6"
+                x-transition:enter-end="opacity-100 translate-x-0"
+                x-transition:leave="featured-animate absolute inset-x-0 top-0 transition duration-200 ease-in"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0 -translate-x-3"
+                class="featured-animate relative flex min-w-0 flex-1 flex-col"
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${i + 1} of ${featured.length}: ${item.title}`}
+              >
+                <h3 class="mb-6 max-w-[18ch] text-[clamp(1.75rem,4.4vw,3rem)] font-semibold uppercase leading-[1.05] tracking-[-0.02em] text-balance wrap-anywhere">
+                  {item.title}
+                </h3>
+
+                <p class="max-w-[60ch] wrap-anywhere text-lg leading-relaxed text-graphite-600 dark:text-vellum-200">
+                  {sanitize(item.content)}
+                </p>
+
+                <div class="mt-auto border-t border-dashed border-graphite-800/30 pt-4 dark:border-vellum-100/25">
+                  <div class="min-w-0">
+                    <h4 class="wrap-anywhere text-sm font-semibold uppercase tracking-[0.12em]">{relationship}</h4>
+                    <p class="mt-1 text-sm leading-snug text-graphite-600 dark:text-vellum-200 wrap-anywhere"><span class="meta">Role /</span> {baseRole}</p>
+                    <p class="mt-1 text-sm leading-snug text-graphite-600 dark:text-vellum-200 wrap-anywhere"><span class="meta">Type /</span> {scope}</p>
+                    <p class="mt-1 text-sm leading-snug text-graphite-600 dark:text-vellum-200 wrap-anywhere"><span class="meta">Stack /</span> {stack}</p>
+                  </div>
+
+                  {item.clientWebsite && (
+                    <a
+                      href={item.clientWebsite}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn mt-5"
+                    >
+                      Visit website
+                      <svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" /></svg>
+                    </a>
+                  )}
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      </div>
+
+    </div>
+
+    <div class="mt-12 border-t border-graphite-800/25 pt-6 dark:border-vellum-100/20">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <p class="max-w-[60ch] text-sm leading-relaxed text-graphite-600 dark:text-vellum-200">
+          The featured section shows {featured.length} projects. Open the full list to filter all {portfolio.length}.
+        </p>
+        <button
+          type="button"
+          x-ref="archiveButton"
+          x-on:click="toggleArchive()"
+          x-bind:aria-expanded="showAll"
+          aria-controls="portfolio-archive"
+          class="btn min-h-11 shrink-0"
+        >
+          <span class="relative block size-3" aria-hidden="true">
+            <span class="absolute left-0 top-1/2 h-px w-3 bg-current"></span>
+            <span
+              class="absolute left-1/2 top-0 h-3 w-px bg-current transition-transform"
+              x-bind:class="showAll ? 'rotate-90 opacity-0' : ''"
+            ></span>
+          </span>
+          <span x-text="showAll ? 'Hide all projects' : 'View all ' + total + ' projects'">View all {portfolio.length} projects</span>
+        </button>
+      </div>
+
+      <div
+        id="portfolio-archive"
+        x-cloak
+        x-show="showAll"
+        x-transition:enter="transition duration-300 ease-out"
+        x-transition:enter-start="opacity-0 -translate-y-2"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        class="mt-6"
       >
-        No projects match this filter. Choose another category or All.
-      </p>
+        <div
+          class="rail flex items-center gap-2 overflow-x-auto border-b border-graphite-800/20 pb-4 pr-1 dark:border-vellum-100/20"
+          role="group"
+          aria-labelledby="portfolio-filter-label"
+        >
+          <span id="portfolio-filter-label" class="mr-2 shrink-0 text-sm leading-relaxed text-graphite-600 dark:text-vellum-200">Filter by type</span>
+          {categories.map((item) => (
+            <button
+              type="button"
+              @click="clicked($event)"
+              x-bind:aria-pressed={`value === '${item.filter}' ? 'true' : 'false'`}
+              x-bind:class={`value === '${item.filter}' ? 'border-graphite-800 bg-graphite-800 text-vellum-100 dark:border-vellum-100 dark:bg-vellum-100 dark:text-graphite-900' : ''`}
+              class="tab flex min-h-11 shrink-0 cursor-pointer items-baseline justify-between gap-2 px-3 py-2 text-left"
+              data-filter={item.filter}
+              data-label={item.name}
+            >
+              {item.name}
+              <span class="mono-note">· {filterCounts[item.filter] ?? 0}</span>
+            </button>
+          ))}
+        </div>
+
+        <p class="mt-4 text-sm leading-relaxed text-graphite-600 dark:text-vellum-200" aria-live="polite" x-text="'Showing ' + shown + ' of ' + total + ' projects'">
+          Showing {portfolio.length} of {portfolio.length} projects
+        </p>
+        <p class="mt-1 text-sm leading-relaxed text-graphite-600 dark:text-vellum-200">A project can have more than one type.</p>
+
+        <div class="collections mt-6 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {archivePortfolio.map((item) => {
+            const proof = sanitize(item.excerpt)
+            const relationship = relationshipFor(item)
+            const clientSuffix = item.clientName && item.clientName !== item.title ? `, via ${item.clientName}` : ''
+            const scope = scopeFor(item) || (item.category || 'Project').replace(/[-_]+/g, ' ')
+            // Only a real client URL is a destination. WP post permalinks
+            // (cdn origin) redirect to the homepage — never use them here;
+            // the featured image always opens the lightbox.
+            return (
+              <figure
+                data-groups={item.dataGroups}
+                data-featured={featuredSlugs.includes(item.slug) ? 'true' : 'false'}
+                class={`plate portfolio group min-w-0 ${item.category || ''}`}
+              >
+                <div class="flex items-start justify-between gap-3 border-b border-graphite-800/20 px-3 py-2 dark:border-vellum-100/15">
+                  <span class="meta shrink-0">Type /</span>
+                  <span class="min-w-0 text-right text-xs leading-snug text-graphite-600 dark:text-vellum-200 wrap-anywhere">{scope}</span>
+                </div>
+                <div class="relative overflow-hidden border-b border-graphite-800/20 dark:border-vellum-100/15">
+                  <a
+                    data-gall="archive"
+                    aria-label={`View full-size image of ${item.title}${clientSuffix}`}
+                    data-vbtype=""
+                    href={optimizedImages.get(item.slug) || item.featuredImage}
+                    class="portfolio-link group relative z-10 block focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-prussian-700 dark:focus-visible:outline-prussian-300"
+                  >
+                    <span class="sr-only">Enlarge image</span>
+                    {item.thumbnail && (
+                      <Image
+                        src={item.thumbnail}
+                        width={445}
+                        height={330}
+                        format="webp"
+                        loading="lazy"
+                        decoding="async"
+                        alt=""
+                        aria-hidden="true"
+                        class="mb-0 aspect-[445/330] h-auto w-full object-cover transition-[filter] duration-200 dark:brightness-[0.86] group-hover:brightness-100 group-focus-visible:brightness-100"
+                      />
+                    )}
+                    <span
+                      class="pointer-events-none absolute right-2 top-2 z-20 flex size-8 items-center justify-center border border-vellum-100/70 bg-graphite-950/80 text-vellum-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100"
+                      aria-hidden="true"
+                    >
+                      <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+                    </span>
+                  </a>
+                </div>
+                <figcaption class="px-3 py-4">
+                  <h3 class="wrap-anywhere text-lg font-semibold leading-snug">{item.title}</h3>
+                  <p class="mt-1.5 text-sm leading-snug text-graphite-600 dark:text-vellum-200 wrap-anywhere">{relationship}</p>
+                  <p class="mt-1 text-sm leading-snug text-graphite-600 dark:text-vellum-200 wrap-anywhere"><span class="meta">Role /</span> {baseRole}</p>
+                  {proof && <p class="mt-2 text-sm leading-relaxed text-graphite-600 dark:text-vellum-200">{proof}</p>}
+                  {item.clientWebsite && (
+                    <span class="mt-3 flex flex-wrap gap-x-4">
+                      <a
+                        href={item.clientWebsite}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex min-h-11 items-center gap-2 py-2 text-sm font-semibold underline underline-offset-4 hover:text-stamp-500"
+                      >Visit website <svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" /></svg></a>
+                    </span>
+                  )}
+                </figcaption>
+              </figure>
+            )
+          })}
+          <p
+            id="portfolio-empty"
+            class={`${portfolio.length ? 'hidden' : ''} col-span-full border border-dashed border-graphite-800/30 py-10 text-center text-sm text-graphite-600 dark:border-vellum-100/25 dark:text-vellum-200`}
+            role="status"
+          >
+            No projects match this filter. Choose another type or All.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col gap-4 border-t border-graphite-800/25 pt-6 dark:border-vellum-100/20 sm:flex-row sm:items-center sm:justify-between">
+      <p class="text-sm leading-relaxed text-graphite-600 dark:text-vellum-200">Have a project like this in mind?</p>
+      <div class="flex flex-wrap gap-3">
+        <a href="#contact" class="btn btn-solid">Tell me about your project</a>
+        {site?.resume && (
+          <a href={site.resume} class="btn">Résumé <svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" /></svg></a>
+        )}
+      </div>
     </div>
   </div>
 </section>
+
+<style>
+  @media (prefers-reduced-motion: reduce) {
+    .featured-animate {
+      transition-duration: 0.01ms !important;
+      transform: none !important;
+    }
+  }
+</style>
 <!-- Portfolio Section -->

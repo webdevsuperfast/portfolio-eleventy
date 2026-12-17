@@ -84,7 +84,7 @@ html.dark select {
 /* Print: drop fixed chrome, force the light palette, show the full proof. */
 @media print {
   header.fixed,
-  footer.fixed {
+  footer {
     display: none !important;
   }
 

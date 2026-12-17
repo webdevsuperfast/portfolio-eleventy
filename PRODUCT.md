@@ -17,21 +17,21 @@ Give visitors one credible place to see real work and start a project conversati
 
 ## Positioning
 
-A single-page portfolio whose authored content — about copy, projects, categories, testimonials, social links, and SEO metadata — lives in a headless WordPress CMS and is pulled into static output at build time. Visitors filter concrete work backed by client testimonials and submit a spam-protected consultation request that reaches the owner's WordPress Contact Form 7 inbox.
+A single-page portfolio whose authored content — about copy, projects, categories, testimonials, social links, and SEO metadata — lives in a headless WordPress CMS and is pulled into static output at build time. Visitors filter concrete work backed by client testimonials and submit a consultation request that posts to the owner's WordPress Contact Form 7 inbox, gated by Cloudflare Turnstile when a site key is configured; without one, the form opens the visitor's mail app.
 
 ## Operating Context
 
 - Authoring happens in WordPress; the static site has no on-site editing.
-- Builds run assets first, then Eleventy, and require a reachable WordPress GraphQL endpoint. Static output deploys to Cloudflare Pages.
-- Inquiries travel from the browser form through a Cloudflare Pages Function to Contact Form 7 form ID 3, gated by Cloudflare Turnstile.
+- Builds are a single Astro static build and require a reachable WordPress GraphQL endpoint. Static output deploys to Cloudflare Pages.
+- Inquiries post from the browser form directly to Contact Form 7 form ID 3, gated by Cloudflare Turnstile when `TURNSTILE_SITE` is configured at build time. Without a site key, the form assembles a `mailto:` message in the visitor's mail app instead.
 - The owner maintains site URL, email, résumé link, site-verification keys, Turnstile keys, and optional GraphQL credentials as environment configuration (local `.env` for builds, Pages bindings at runtime).
 
 ## Capabilities and Constraints
 
 - One page with About, Portfolio (category-filtered project grid with image lightbox), Testimonials, Contact, a persistent social menu, and a light/dark theme persisted in `localStorage`.
-- Stack is fixed by the existing codebase: Eleventy 3, Tailwind CSS 4, Alpine.js, GSAP, esbuild, Cloudflare Pages Functions. Browser-side interactivity stays vanilla/Alpine; data loading stays axios with cache interceptor, never `eleventy-fetch`.
+- Stack is fixed by the existing codebase: Astro 5 (static), Tailwind CSS 4 via Vite, Alpine.js, GSAP. Browser-side interactivity stays vanilla/Alpine; build-time data loading stays axios with a cache interceptor. There is no server runtime in this repository.
 - Content changes require a fresh build; the axios cache interceptor has no explicit TTL.
-- The Pages Function owns form delivery and secrets; the static bundle exposes only public keys.
+- Form delivery is client-side; the Turnstile secret is never bundled and only the public site key reaches static output.
 - Explicitly undecided at init: a product-specific accessibility standard, a formal success metric, and a content-update SLA. No visual-world or surface strategy was decided here.
 
 ## Brand Commitments
@@ -41,9 +41,9 @@ A single-page portfolio whose authored content — about copy, projects, categor
 
 ## Evidence on Hand
 
-- Real WordPress-backed portfolio projects and categories, client testimonials with attribution and location, social links, and SEO metadata, loaded by `src/_data/*.js`.
-- Résumé link and email from environment configuration; five consultation service options in `src/_includes/partials/contact.njk`.
-- Live contact pipeline in `functions/api/contact.js` (Turnstile verification, Contact Form 7 submission, redirect to `SITE_URL`).
+- Real WordPress-backed portfolio projects and categories, client testimonials with attribution and location, social links, and SEO metadata, loaded by `src/lib/data/*.js`.
+- Résumé link and email from environment configuration; consultation service options in `src/components/sections/Contact.astro`.
+- Contact Form 7 form ID 3 feedback endpoint at `WP_SITE_URL`; Turnstile site key supplied via `TURNSTILE_SITE`. No Pages Function exists in this repository.
 - Proof is limited to what WordPress returns at build time; no customers, benchmarks, pricing, or case studies should be invented.
 
 ## Product Principles
