@@ -27,6 +27,7 @@ async function requestPortfolio() {
             node {
               altText
               thumbnail: sourceUrl(size: PORTFOLIO_THUMBNAIL)
+              featuredPortfolio: sourceUrl(size: PORTFOLIO_FEATURED)
               featuredImage: sourceUrl
             }
           }
@@ -59,6 +60,13 @@ async function requestPortfolio() {
           ? item.featuredImage.node.thumbnail
           : null
 
+      const featuredPortfolio =
+        item.featuredImage &&
+        item.featuredImage.node &&
+        item.featuredImage.node.featuredPortfolio
+          ? item.featuredImage.node.featuredPortfolio
+          : null
+
       const categories = item.portfolioCategories.nodes
         .map((category) => category.slug)
         .join(' ')
@@ -73,6 +81,7 @@ async function requestPortfolio() {
         content: item.content,
         excerpt: item.excerpt,
         thumbnail: thumbnail,
+        featuredPortfolio: featuredPortfolio,
         featuredImage:
           item.featuredImage &&
           item.featuredImage.node &&
