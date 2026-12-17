@@ -28,6 +28,6 @@
 - [Dynamic Contact Info Blocks](https://wordpress.org/plugins/ra-dynamic-contact-info-blocks/)
 
 ## Contact
-- Contact form: https://www.rotsenacob.com/#contact (project inquiries; replies by email within 1–2 business days)
-- Email: hello@rotsenacob.com
-- LinkedIn: https://www.linkedin.com/in/acobrotsen
+- [Contact form](https://www.rotsenacob.com/#contact) — project inquiries; replies by email within 1–2 business days
+- [Send an email](mailto:hello@rotsenacob.com)
+- [LinkedIn](https://www.linkedin.com/in/acobrotsen)
