@@ -16,9 +16,9 @@ const curated = testimonials.map((testimonial) => {
   return { ...testimonial, monogram, year }
 })
 ---
-<section id="testimonials" data-sheet="A-04" class="relative scroll-mt-28 py-16 sm:py-20 lg:scroll-mt-20" x-data="testimonialRail" @resize.window="sync()">
+<section id="testimonials" data-sheet="A-02" class="relative scroll-mt-28 py-16 sm:py-20 lg:scroll-mt-20" x-data="testimonialRail" @resize.window="sync()">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-    <SheetHead index="A-04" title="Testimonials" sub="Clients, in their words.">
+    <SheetHead index="A-02" title="Testimonials" sub="Clients, in their words.">
       <span class="meta">Reviewed</span>
     </SheetHead>
 
@@ -39,7 +39,7 @@ const curated = testimonials.map((testimonial) => {
             <li id={`testimonial-${i + 1}`} class="flex w-full shrink-0 snap-start scroll-mt-32 lg:w-[calc(50%-1.25rem)]">
               <figure class="flex min-w-0 flex-1 flex-col">
                 <div class="flex items-baseline justify-between gap-4 border-b border-graphite-800/30 pb-3 dark:border-vellum-100/25">
-                  <span class="sheet-index">A-04 / {String(i + 1).padStart(2, '0')}</span>
+                  <span class="sheet-index">A-02 / {String(i + 1).padStart(2, '0')}</span>
                   {testimonial.score != null && (
                     <span class="meta">{testimonial.score}/5</span>
                   )}
@@ -59,7 +59,7 @@ const curated = testimonials.map((testimonial) => {
 
         <div class="mt-2 flex items-center gap-4">
           <div class="h-px flex-1 bg-graphite-800/15 dark:bg-vellum-100/15" aria-hidden="true">
-            <div class="h-px origin-left bg-stamp-500 transition-transform duration-300" x-bind:style="'transform: scaleX(' + progress + ')'"></div>
+            <div class="h-px origin-left bg-graphite-800 transition-transform duration-300 dark:bg-vellum-100" x-bind:style="'transform: scaleX(' + progress + ')'"></div>
           </div>
           <span class="mono-note shrink-0 text-sm font-semibold tabular-nums" x-text="counter"></span>
           <span class="sr-only" aria-live="polite" x-text="announced"></span>

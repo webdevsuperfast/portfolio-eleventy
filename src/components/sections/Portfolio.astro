@@ -162,7 +162,7 @@ await Promise.all(
       class="featured-sheet mt-6"
     >
       <div class="h-px bg-graphite-800/15 dark:bg-vellum-100/15" aria-hidden="true">
-        <div class="h-px origin-left bg-stamp-500 transition-transform duration-300" x-bind:style="'transform: scaleX(' + featuredProgress + ')'"></div>
+        <div class="h-px origin-left bg-graphite-800 transition-transform duration-300 dark:bg-vellum-100" x-bind:style="'transform: scaleX(' + featuredProgress + ')'"></div>
       </div>
       <div class="sr-only" aria-live="polite" x-text="featuredAnnounced"></div>
 
@@ -397,7 +397,7 @@ await Promise.all(
                         href={item.clientWebsite}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex min-h-11 items-center gap-2 py-2 text-sm font-semibold underline underline-offset-4 hover:text-stamp-500"
+                        class="inline-flex min-h-11 items-center gap-2 py-2 text-sm font-semibold underline underline-offset-4 hover:text-graphite-950 dark:hover:text-vellum-50"
                       >Visit website <svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" /></svg></a>
                     </span>
                   )}

@@ -7,9 +7,9 @@ const { site, portfolio, sheetCount = 6, testimonialCount = 0, hiddenRoutes = []
 const elevationSheets = [
   { route: 'about', code: 'A-00', label: 'COVER', y: 45 },
   { route: 'portfolio', code: 'A-01', label: 'WORK', y: 94 },
-  { route: 'projects', code: 'A-02', label: 'SIDE WORK', y: 142 },
-  { route: 'employment', code: 'A-03', label: 'CAREER', y: 191 },
-  { route: 'testimonials', code: 'A-04', label: 'REVIEWS', y: 240 },
+  { route: 'testimonials', code: 'A-02', label: 'REVIEWS', y: 142 },
+  { route: 'projects', code: 'A-03', label: 'SIDE WORK', y: 191 },
+  { route: 'employment', code: 'A-04', label: 'CAREER', y: 240 },
 
   { route: 'contact', code: 'A-05', label: 'SUBMITTAL', y: 288 },
 ].filter((sheet) => !hiddenRoutes.includes(sheet.route))
@@ -45,23 +45,23 @@ if (testimonialCount > 0 && /six(?= client testimonials)/i.test(aboutCopy)) {
 }
 const firstProject = portfolio?.[0]
 ---
-<section id="about" data-sheet="A-00" class="relative scroll-mt-36 pb-16 pt-36 sm:pb-20 sm:pt-40 lg:scroll-mt-28 lg:pt-28 xl:pt-32">
+<section id="about" data-sheet="A-00" class="relative scroll-mt-36 pb-16 pt-[7.5rem] sm:pb-20 sm:pt-40 lg:scroll-mt-28 lg:pt-28 xl:pt-32">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-graphite-800/25 pb-3 dark:border-vellum-100/20">
       <span class="sheet-index">A-00 / Cover sheet</span>
       <span class="meta">NTS (not to scale) · Rev 03 · 2026</span>
     </div>
 
-    <div class="title-block mt-10 grid grid-cols-2 sm:grid-cols-4">
-      <div class="tb-cell border-r border-b sm:border-b-0">
+    <div class="title-block mt-6 grid grid-cols-2 sm:mt-10 sm:grid-cols-4">
+      <div class="tb-cell border-r min-[480px]:border-b sm:border-b-0">
         <span class="tb-key">Specialty</span>
         {site.job_title || 'WordPress developer and web designer'}
       </div>
-      <div class="tb-cell border-b sm:border-b-0 sm:border-r">
+      <div class="tb-cell hidden border-b min-[480px]:block sm:border-b-0 sm:border-r">
         <span class="tb-key">Engagement</span>
         Email or LinkedIn → fixed quote
       </div>
-      <div class="tb-cell border-r">
+      <div class="tb-cell hidden border-r min-[480px]:block">
         <span class="tb-key">Availability</span>
         By email or LinkedIn
       </div>
@@ -71,12 +71,12 @@ const firstProject = portfolio?.[0]
       </div>
     </div>
 
-    <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-14">
+    <div class="mt-6 grid gap-10 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-14">
       <div>
-        <p class="meta">{site.pageTitle}</p>
-        <h1 class="sheet-title max-w-full text-balance [font-stretch:125%]">{site.author || 'Rotsen Mark Acob'} <span class="mt-3 block text-[0.42em] leading-[1.05] tracking-[0.01em] [font-stretch:100%]">{site.job_title?.replace(/ & /g, ' &\u00a0')}</span></h1>
-        <div class="mt-6 max-w-[65ch] text-pretty text-lg leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_p]:mb-4 [&_p:last-child]:mb-0">{aboutCopy}</div>
-        <div class="mt-6 flex flex-col gap-3 border-t border-graphite-800/25 pt-5 dark:border-vellum-100/20 sm:flex-row sm:flex-wrap sm:items-stretch">
+        <p class="meta max-[479px]:hidden">{site.pageTitle}</p>
+        <h1 class="sheet-title max-w-full text-balance [font-stretch:125%]">{site.author || 'Rotsen Mark Acob'} <span class="mt-2 block text-[0.42em] leading-[1.05] tracking-[0.01em] [font-stretch:100%] sm:mt-3">{site.job_title?.replace(/ & /g, ' &\u00a0')}</span></h1>
+        <div class="mt-4 max-w-[65ch] text-pretty text-lg leading-relaxed sm:mt-6 [&_a]:underline [&_a]:underline-offset-4 [&_p]:mb-4 [&_p:last-child]:mb-0">{aboutCopy}</div>
+        <div class="mt-5 flex flex-col gap-3 border-t border-graphite-800/25 pt-4 dark:border-vellum-100/20 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-stretch sm:pt-5">
           <a href="#contact-form" id="open-contact" class="btn btn-solid">Tell me about your project</a>
           {site.resume && (
             <a href={site.resume} class="btn">Résumé <svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" /></svg></a>

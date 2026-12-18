@@ -1,1 +1,13 @@
 /* Custom Utilities Go Here. */
+
+/* Compact-pill overrides must live in the utilities layer to beat the
+   px-4/right utilities on the footer controls. When the Socials label
+   is hidden, the pill is a 44px icon-only square and back-to-top eases
+   in beside it with the same 12px gap it keeps from the wide pill. */
+.socials-compact #back-to-top {
+  right: calc(0.75rem + 44px);
+}
+
+.socials-compact #floating-social-button {
+  @apply size-11 justify-center px-0;
+}

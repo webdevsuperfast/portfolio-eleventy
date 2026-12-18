@@ -8,17 +8,16 @@ export default [
     route: 'portfolio',
   },
   {
+    name: 'Testimonials',
+    route: 'testimonials',
+  },
+  {
     name: 'Side Projects',
     route: 'projects',
   },
   {
     name: 'Experience',
     route: 'employment',
-  },
-
-  {
-    name: 'Testimonials',
-    route: 'testimonials',
   },
   {
     name: 'Contact',

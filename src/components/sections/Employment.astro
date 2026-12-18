@@ -16,9 +16,9 @@ const hasOverlap = ranges.some((range, i) =>
 const recent = employment.slice(0, Math.min(3, employment.length))
 const noteFor = (job) => sanitize(job.excerpt)
 ---
-<section id="employment" data-sheet="A-03" class="relative scroll-mt-28 overflow-x-clip py-16 sm:py-20 lg:scroll-mt-20">
+<section id="employment" data-sheet="A-04" class="relative scroll-mt-28 overflow-x-clip py-16 sm:py-20 lg:scroll-mt-20">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-    <SheetHead index="A-03" title="Experience">
+    <SheetHead index="A-04" title="Experience">
 
       <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2">
         <span class="meta">On record</span>
@@ -27,7 +27,7 @@ const noteFor = (job) => sanitize(job.excerpt)
             href={site.resume}
             target="_blank"
             rel="noopener noreferrer"
-            class="meta inline-flex min-h-11 items-center gap-2 underline underline-offset-4 hover:text-stamp-500"
+            class="meta inline-flex min-h-11 items-center gap-2 underline underline-offset-4 hover:text-graphite-950 dark:hover:text-vellum-50"
           >Résumé <svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" /></svg></a>
         )}
       </div>

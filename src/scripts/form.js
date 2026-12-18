@@ -292,7 +292,7 @@ if (form && status && button) {
         firstInvalid.focus();
         return;
       }
-      setInfo('Opening your mail app…');
+      setInfo('Your mail app should have opened with your request filled in and ready to send. If it did not, copy my email address below and send your details from your own inbox.');
       revealMailtoFallback();
     }
     buildMailto();
@@ -313,7 +313,7 @@ if (form && status && button) {
 
     if (mailtoPrimary) {
       const href = buildMailto()
-      setInfo('Opening your mail app…');
+      setInfo('Your mail app should have opened with your request filled in and ready to send. If it did not, copy my email address below and send your details from your own inbox.');
       revealMailtoFallback();
       if (href) window.location.href = href
       return
