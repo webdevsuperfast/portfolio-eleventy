@@ -35,6 +35,17 @@ if (form && status && button) {
   const copyEmailButton = document.querySelector('#copy-email')
   const copyStatus = document.querySelector('#copy-status')
   const revealMailtoFallback = () => mailtoFallbackPanel?.classList.remove('hidden')
+  const turnstileWidget = form.querySelector('.cf-turnstile')
+  if (turnstileWidget) {
+    // If Turnstile never renders (blocked/slow script), surface the email
+    // fallback up front instead of only after a failed submit (F3).
+    setTimeout(() => {
+      if (!window.turnstile || !turnstileWidget.querySelector('iframe')) {
+        mailtoFallback?.classList.remove('hidden')
+        setInfo('Online verification is taking long to load. You can send this request by email instead — use the email button below.')
+      }
+    }, 4000)
+  }
 
   const DRAFT_KEY = 'rotsen-contact-draft-v1';
   const DRAFT_FIELDS = ['name', 'email', 'website', 'services', 'budget', 'timeline', 'message'];
@@ -332,17 +343,22 @@ if (form && status && button) {
           return
         }
       }
-      showError(
-        widget
-          ? "Verification hasn't finished yet. Please complete the check below, then send again."
-          : "Online verification isn't available right now."
-      );
-      if (widget) {
+      if (widget && widget.querySelector('iframe')) {
         // The widget is the only actionable element here — bring it into
         // view and focus, instead of leaving a text-only error (F16).
+        showError("Verification hasn't finished yet. Please complete the check below, then send again.");
         widget.setAttribute('tabindex', '-1');
         widget.scrollIntoView({ block: 'center' });
         widget.focus({ preventScroll: true });
+      } else {
+        // Widget never rendered (script blocked/slow): focusing the empty
+        // container would strand keyboard users, so surface the email
+        // fallback and focus that instead (F3).
+        showError("Online verification isn't available right now. Use the email button below to send this request, or wait a moment and try again.");
+        if (mailtoFallback) {
+          mailtoFallback.classList.remove('hidden')
+          mailtoFallback.focus()
+        }
       }
       return;
     }
@@ -390,11 +406,32 @@ if (form && status && button) {
         // CF7 status/invalid_fields vary by install; never echo raw
         // server text into the page.
         const st = data.status || ''
-        const invalid = Array.isArray(data.invalid_fields) ? data.invalid_fields.length : 0
+        const invalid = Array.isArray(data.invalid_fields) ? data.invalid_fields : []
         if (response.status === 429) {
           showError('Too many requests — please wait a minute and try again.')
-        } else if (response.status === 400 || st === 'validation_failed' || invalid > 0) {
-          showError('Some fields were rejected by the server. Review the highlighted fields above; if the problem persists, email me directly.')
+        } else if (response.status === 400 || st === 'validation_failed' || invalid.length > 0) {
+          const CF7_TO_FORM = { fname: 'name', fmail: 'email', fwebsite: 'website', fservice: 'services', fbudget: 'budget', ftimeline: 'timeline', fmessage: 'message' }
+          for (const name of DRAFT_FIELDS) {
+            const field = form.elements.namedItem(name)
+            if (field) clearFieldError(field)
+          }
+          const rejected = []
+          for (const entry of invalid) {
+            const raw = String(entry?.field || entry?.into || '')
+            const match = raw.match(/\[name="([^"]+)"\]/) || raw.match(/\[name=([^\s\]]+)\]/)
+            const cf7Name = match ? match[1] : raw
+            const field = form.elements.namedItem(CF7_TO_FORM[cf7Name] || cf7Name)
+            if (field && !rejected.includes(field)) rejected.push(field)
+          }
+          if (rejected.length > 0) {
+            for (const field of rejected) {
+              showFieldError(field, 'The server rejected this field. Please review it and try again.')
+            }
+            showError(`Some fields were rejected by the server. I highlighted ${rejected.length} field${rejected.length === 1 ? '' : 's'} above — review ${rejected.length === 1 ? 'it' : 'them'}, then resend.`)
+            rejected[0].focus()
+          } else {
+            showError('The server rejected your request without naming a field. Your details are still here — please review the form, or email me directly.')
+          }
         } else if (response.status >= 500 || st === 'aborted' || st === 'spam') {
           showError('The server could not send your request right now. Your details are still here — try again, or email me directly.')
         } else if (!response.ok) {

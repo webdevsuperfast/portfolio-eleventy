@@ -110,13 +110,15 @@ const jsonLd = {
     />
     <noscript>
       <style>
-        #portfolio-filters { display: flex !important; }
-        #menu-toggle,
-        button[aria-controls="portfolio-filters"],
+        /* No JS: Alpine never lifts x-cloak. Show the archive and the first
+           featured slide (image + text); hide the now-pointless toggles. */
+        #portfolio-archive { display: block !important; }
+        [data-featured-slide] { display: none !important; }
+        [data-featured-slide]:first-of-type { display: block !important; }
+        [x-show^="active ==="].flex-col { display: none !important; }
+        [x-show="active === 0"].flex-col { display: flex !important; }
+        button[aria-controls="portfolio-archive"],
         label[for="toggle-dark-mode"] { display: none !important; }
-        @media (max-width: 1023px) {
-          #mobile-navigation { display: block !important; }
-        }
       </style>
     </noscript>
     {site.google_site_verification && (
